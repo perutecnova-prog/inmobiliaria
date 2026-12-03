@@ -2323,3 +2323,27 @@ function sendClientVisitMail(tipo, ev, pr, c) {
   var subject = (conf ? 'Visita confirmada' : 'Constancia de reserva de visita') + ' · ' + fechaLarga(c.fecha) + ' · ' + emp;
   return sendClientMail(c.correo, 'CLIENTE_VISITA_' + tipo + '|' + cod, 'CALENDARIO', cod, subject, emailWrap(conf ? 'Tu visita está confirmada' : 'Constancia de reserva de visita', inner));
 }
+
+// ================================================================= diagnóstico de correos
+// Desde el panel (Notificaciones → «Probar envío de correo») o desde el editor: ejecutar probarCorreo().
+function apiMailTest(user) {
+  var out = { ejecutaComo: '', cuota: null, destino: user.CORREO, enviado: false, error: '', admins: [], errores: 0, ultimoError: '' };
+  try { out.ejecutaComo = Session.getEffectiveUser().getEmail() || '(no disponible)'; } catch (e) { out.ejecutaComo = '(no disponible)'; }
+  readAll('USUARIOS').forEach(function (u) { if (u.ROL === 'ADMIN') out.admins.push({ nombre: u.NOMBRE_COMPLETO, correo: u.CORREO, activo: u.ESTADO === 'ACTIVO', valido: isEmail(String(u.CORREO || '')) }); });
+  var errs = readAll('NOTIFICACIONES').filter(function (n) { return n.ESTADO_ENVIO === 'ERROR'; }); out.errores = errs.length;
+  if (errs.length) { errs.sort(function (a, b) { return String(a.FECHA_ENVIO) < String(b.FECHA_ENVIO) ? 1 : -1; }); out.ultimoError = String(errs[0].ERROR_ENVIO || ''); }
+  try {
+    out.cuota = MailApp.getRemainingDailyQuota();
+    if (!isEmail(String(user.CORREO || ''))) throw new Error('Su usuario no tiene un correo válido');
+    MailApp.sendEmail({ to: user.CORREO, subject: 'Prueba de correo · ' + cfg('NOMBRE_EMPRESA', 'Inmobiliaria'), htmlBody: emailWrap('Prueba de correo', '<p>Si lees este mensaje, el sistema <b>sí puede enviar correos</b>.</p><p>Enviado: ' + nowStr() + '</p>'), name: cfg('NOMBRE_EMPRESA', 'Inmobiliaria') });
+    out.enviado = true;
+  } catch (e) { out.error = String(e.message || e); }
+  audit(user, 'PRUEBA_CORREO', 'NOTIFICACION', '', out.enviado ? 'OK' : out.error, out.enviado ? 'OK' : 'ERROR');
+  return out;
+}
+/** Ejecutar desde el editor de Apps Script: autoriza el envío de correos y manda una prueba a la cuenta dueña del script. */
+function probarCorreo() {
+  var to = Session.getEffectiveUser().getEmail();
+  MailApp.sendEmail(to, 'Prueba de correo del sistema', 'Si recibes este correo, el envío funciona. Cuota restante hoy: ' + MailApp.getRemainingDailyQuota());
+  Logger.log('Correo de prueba enviado a ' + to + '. Cuota restante hoy: ' + MailApp.getRemainingDailyQuota());
+}
