@@ -1370,6 +1370,59 @@ body.modal-open .story{display:none}
 /* Etiqueta «Precio negociable» en la vista pública: discreta y pequeña */
 .pc .price .neg{gap:4px;margin-top:5px;padding:2px 8px;font-size:10.5px;font-weight:700;letter-spacing:.01em}.pc .price .neg svg{width:11px;height:11px}
 .pd-price em.pd-neg{gap:4px;margin-top:6px;padding:2px 9px;font-size:11px;font-weight:700}.pd-price em.pd-neg svg{width:11px;height:11px}
+/* ===== Ficha pública de proyecto y lote: estilo «banda de color + tarjeta de contacto» con los colores configurados */
+.md-pub .pd-shade{height:45%;background:linear-gradient(180deg,transparent,rgba(5,10,20,.35))}
+.md-pub .pd-cap{left:0;right:auto;bottom:0;max-width:min(620px,72%);padding:20px 34px 22px 32px;background:var(--accent);color:var(--pub-at,#1b1305);border-radius:0 30px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18)}
+.md-pub .pd-cap h2{color:var(--pub-at,#1b1305);text-shadow:none;font-size:clamp(28px,3.6vw,44px)}
+.md-pub .pd-cap small{opacity:.75;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+.md-pub .pd-cap p{opacity:.88;font-weight:600}.md-pub .pd-cap p svg{color:var(--primary)}
+.md-pub .pd-cap .pd-tags span{background:rgba(255,255,255,.55);border:0;color:var(--pub-at,#1b1305);-webkit-backdrop-filter:none;backdrop-filter:none}
+.md-pub .pd-cap .pd-tags span.star{background:var(--primary);color:#fff}
+.md-pub .pd-cap .pd-tags span.ok{background:#16a34a;color:#fff}
+.md-pub .pd-st i{background:var(--accent);color:var(--pub-at,#1b1305);box-shadow:none;border-radius:50%}
+.md-pub .pd-sec h4 svg{color:var(--accent)}
+.md-pub .pd-card{background:var(--primary);color:#fff;border:0;border-radius:28px;box-shadow:0 24px 50px -16px rgba(var(--prgb,15,42,67),.6)}
+.md-pub .pd-card:not(.sold) .pd-price{background:transparent;padding:26px 26px 14px;text-align:center}
+.md-pub .pd-card:not(.sold) .pd-price::after{display:none}
+.md-pub .pd-card:not(.sold) .pd-price small{opacity:.85}
+.md-pub .pd-card:not(.sold) .pd-price>b{font-size:42px;color:#fff}
+.md-pub .pd-card:not(.sold) .pd-price .pd-m2{display:inline-block;margin-top:6px}
+.md-pub .pd-card:not(.sold) .pd-price>span{opacity:.8}
+.md-pub .pd-cta{padding:8px 24px 18px}
+.md-pub .pd-cta .btn{border-radius:99px}
+.md-pub .pd-cta .pd-sub .btn,.md-pub .pd-cta .pd-sub .btn-wa{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.md-pub .pd-adv{border-top:1px solid rgba(255,255,255,.15)}
+.md-pub .pd-adv b{color:#fff}.md-pub .pd-adv small{color:rgba(255,255,255,.7)}.md-pub .pd-adv .av::after{border-color:var(--primary)}
+.md-pub .pd-trust:not(.pd-trow){background:rgba(255,255,255,.06);border-top:1px solid rgba(255,255,255,.15)}
+.md-pub .pd-form{border-top:1px solid rgba(255,255,255,.15);padding:20px 24px 24px}
+.md-pub .pd-form summary{color:#fff;font-size:19px;font-weight:900;justify-content:center;text-align:center}
+.md-pub .pd-form summary::after{background:rgba(255,255,255,.15);color:#fff}
+.md-pub .pd-form form{gap:12px;margin-top:16px}
+.md-pub .pd-form .inp{background:#fff;color:#1f2347;border:0;border-radius:16px;min-height:50px;padding:12px 18px}
+.md-pub .pd-form .inp::placeholder{color:#94a3b8}
+.md-pub .pd-form .btn{min-height:50px;border-radius:99px;font-weight:800}
+.md-pub .pd-form .err{color:#fecaca}
+.md-pub .pd-form .ok{background:rgba(255,255,255,.14);color:#fff}
+@media(max-width:960px){.md-pub .pd-cap{left:0;right:0;bottom:0;max-width:none;border-radius:0;padding:16px 20px}}
+@media(max-width:560px){.md-pub .pd-cap h2{font-size:26px}.md-pub .pd-card:not(.sold) .pd-price>b{font-size:34px}}
+/* ===== Barra de navegación pública flotante (tarjeta redondeada que se queda arriba al bajar) */
+.pub-h,[data-theme=dark] .pub-h{top:calc(10px + env(safe-area-inset-top));margin:10px 16px 0;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;pointer-events:none}
+.pub-h>*{pointer-events:auto}
+.pub-h .pub-in{padding:10px 12px 10px 20px;border-radius:24px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(15,23,42,.06);box-shadow:0 14px 40px -12px rgba(15,23,42,.28)}
+[data-theme=dark] .pub-h .pub-in{background:rgba(11,22,36,.9);border-color:rgba(255,255,255,.08)}
+.pnav{gap:6px}
+.pnav button{background:var(--soft);color:var(--primary);font-weight:700;border-radius:14px;padding:10px 16px;transition:background .15s,color .15s,transform .15s}
+.pnav button:hover{background:color-mix(in srgb,var(--accent) 22%,var(--card));color:var(--primary);transform:translateY(-1px)}
+.pnav button.on{background:var(--primary);color:#fff}
+[data-theme=dark] .pnav button{color:var(--text)}
+.pub-h .ph-btn{border-radius:99px;min-height:44px;padding:0 22px;font-weight:800}
+.pub-h [data-act=theme]{border-radius:50%}
+.pmn{border-radius:20px;margin-top:8px;box-shadow:0 18px 40px -12px rgba(15,23,42,.3);border:1px solid var(--border)}
+#pfeat,#pcat,#pplan,#pcal,#pcontact,#phow{scroll-margin-top:100px}
+body.pub{overflow-x:clip} /* «clip» recorta igual que «hidden» pero deja funcionar la barra fija (sticky) */
+@media(max-width:1100px){.pnav{gap:4px}.pnav button{padding:8px 11px;border-radius:12px}}
+@media(max-width:900px){.pub-h,[data-theme=dark] .pub-h{margin:8px 10px 0;top:calc(8px + env(safe-area-inset-top))}.pub-h .pub-in{border-radius:20px;padding:8px 8px 8px 14px}.pub-h .ph-btn{padding:0 14px}}
+@media(max-width:560px){.pub-h .ph-btn,.pub-h [data-act=theme],.pub-h .pmb{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%}}
 </style>
 </head>
 <body>
@@ -2779,7 +2832,7 @@ function pdDocs(ms) { var o = (ms || []).filter(function (m) { return m.tipo !==
 function pdMap(lat, lng) { if (lat === '' || lat == null || lng === '' || lng == null) return ''; var q = encodeURIComponent(lat + ',' + lng); return '<div class="pd-sec"><h4>' + ico('pin') + ' Ubicación</h4><iframe class="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + q + '&z=16&output=embed" title="Mapa de ubicación"></iframe><a class="pd-gm" target="_blank" rel="noopener" data-keep href="https://www.google.com/maps/search/?api=1&query=' + q + '">' + ico('map') + ' Abrir en Google Maps · Cómo llegar</a></div>'; }
 function pdAdvisor(c) { if (!c) return ''; var nm = c.general ? 'Asesor comercial' : (c.nombre || 'Asesor comercial'), ini = nm.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); return '<div class="pd-adv"><span class="av">' + esc(ini) + '</span><div><small>Te atiende</small><b>' + esc(nm) + '</b><small>Respuesta rápida por WhatsApp</small></div></div>'; }
 function pdTrust() { return '<div class="pd-trust pd-trow"><span>' + ico('check-circle') + ' Documentos en regla y a la vista</span><span>' + ico('check-circle') + ' Ubicación verificable con GPS</span><span>' + ico('check-circle') + ' Asesoría sin costo en todo el proceso</span></div>'; }
-function pdForm(ph) { return '<details class="pd-form"><summary>¿Prefieres que te llamemos?</summary><form><input class="inp" name="nombre" required maxlength="100" placeholder="Tu nombre *" autocomplete="name"><input class="inp" name="telefono" type="tel" required maxlength="20" placeholder="Tu teléfono / celular *" autocomplete="tel"><textarea class="inp" name="mensaje" maxlength="400" rows="2" placeholder="' + esc(ph) + '"></textarea><div class="err" role="alert"></div><button class="btn btn-primary" type="submit">' + ico('phone') + ' Quiero que me llamen</button></form></details>'; }
+function pdForm(ph) { return '<details class="pd-form" open><summary>Quiero recibir información</summary><form><input class="inp" name="nombre" required maxlength="100" placeholder="Tu nombre *" autocomplete="name"><input class="inp" name="telefono" type="tel" required maxlength="20" placeholder="Tu teléfono / celular *" autocomplete="tel"><textarea class="inp" name="mensaje" maxlength="400" rows="2" placeholder="' + esc(ph) + '"></textarea><div class="err" role="alert"></div><button class="btn btn-primary" type="submit">' + ico('phone') + ' Quiero que me llamen</button></form></details>'; }
 function pdVisitBtn(pid, cls) { var on = ((S.cfg && S.cfg.cal) || {}).on !== false && document.getElementById('pcal'); return on ? '<button type="button" class="btn ' + (cls || '') + '" data-act="pvisit" data-proj="' + esc(pid || '') + '">' + ico('calendar') + ' Agendar visita</button>' : ''; }
 function pdBindForm(m, extra) {
   var f = $('.pd-form form', m.el); if (!f) return;
