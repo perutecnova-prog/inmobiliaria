@@ -1,0 +1,11 @@
+{
+  "name": "sistema-inmobiliario",
+  "private": true,
+  "description": "Sistema inmobiliario: página pública y panel. Base de datos en Google Sheets (Apps Script), web en Vercel.",
+  "scripts": {
+    "build": "node web/build.js",
+    "push:gas": "clasp push",
+    "deploy:gas": "clasp deploy"
+  },
+  "engines": { "node": ">=18" }
+}
