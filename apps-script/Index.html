@@ -1481,6 +1481,13 @@ label.lg-chk{align-items:flex-start;line-height:1.45}label.lg-chk input{margin-t
 .ubic-tx b{font-size:clamp(20px,2.2vw,26px);font-weight:900;line-height:1.15;letter-spacing:-.01em;text-shadow:0 2px 12px rgba(0,0,0,.35)}
 .ubic-tx small{font-size:14px;opacity:.9;max-width:440px;line-height:1.5}
 @media(max-width:760px){.ubic{padding:0 14px;margin-top:18px}.ubic-in{grid-template-columns:1fr;gap:14px}.ubic-c{min-height:220px;border-radius:20px}.ubic-tx{padding:18px 20px}}
+/* ===== Menos espacio vacío antes del bloque «¿Listo para separar tu lote?» */
+body.pub #pplan:empty{margin:0}
+body.pub #pcal{margin-bottom:0}
+body.pub .wrap:has(#pcal){padding-bottom:20px}
+body.pub .cta{margin:12px auto 32px}
+body.pub .cta-in{padding:38px 26px}
+@media(max-width:900px){body.pub .wrap:has(#pcal){padding-bottom:14px}body.pub .cta{margin:8px auto 24px}body.pub .cta-in{padding:28px 18px}}
 </style>
 </head>
 <body>
