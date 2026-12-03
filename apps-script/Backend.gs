@@ -114,7 +114,7 @@ function apiBootstrap() {
     empresa: cfg('NOMBRE_EMPRESA', 'Inmobiliaria'), logo: cfg('LOGO_URL'), pie: cfg('FRASE_PIE'),
     slogan: cfg('SLOGAN_SISTEMA', d.SLOGAN_SISTEMA), titulo: cfg('LOGIN_TITULO', d.LOGIN_TITULO), sub: cfg('LOGIN_SUBTITULO', d.LOGIN_SUBTITULO),
     lema: cfg('LOGIN_LEMA', d.LOGIN_LEMA), desc: cfg('LOGIN_DESCRIPCION', d.LOGIN_DESCRIPCION), fondo: cfg('LOGIN_FONDO_URL'), blur: blur, color: color,
-    emp: companyInfo(), pub: pubColors(), banner: bannerInfo(d),
+    emp: companyInfo(), pub: pubColors(), banner: bannerInfo(d), asesores: readAll('USUARIOS').filter(function (u) { return u.ROL === 'VENDEDOR' && u.ESTADO === 'ACTIVO'; }).map(function (u) { return { id: u.ID_USUARIO, nombre: u.NOMBRE_COMPLETO }; }),
     cal: { on: cfg('CALENDARIO_PUBLICO', 'SI') !== 'NO', sol: cfg('CALENDARIO_SOLICITUDES', 'SI') !== 'NO', hi: calCfg().hi, hf: calCfg().hf, dur: calCfg().dur, dias: calCfg().dias, titulo: str(cfg('CALENDARIO_TITULO', d.CALENDARIO_TITULO), 120), texto: str(cfg('CALENDARIO_TEXTO', d.CALENDARIO_TEXTO), 300) }
   };
 }
@@ -2190,6 +2190,8 @@ function apiPublicCalendarSubmit(_u, p) {
   }
   var idp = str(p.idProyecto, 40), pr = null;
   if (idp) { pr = findOne('PROYECTOS', 'ID_PROYECTO', idp); if (!pr || pr.ESTADO !== 'ACTIVO') throw new Error('Proyecto no disponible'); }
+  var ase = null, idv = str(p.idVendedor, 40); // asesor elegido por el cliente (opcional)
+  if (idv) { ase = findOne('USUARIOS', 'ID_USUARIO', idv); if (!ase || ase.ROL !== 'VENDEDOR' || ase.ESTADO !== 'ACTIVO') throw new Error('El asesor elegido no está disponible. Elija otro.'); }
   var cache = CacheService.getScriptCache(), rk = 'CALQ_' + sha256Hex(tel).substr(0, 14), n = Number(cache.get(rk) || 0);
   var sk = 'CALS_' + (p.sid ? sha256Hex(String(p.sid)).substr(0, 14) : 'x'), ns = Number(cache.get(sk) || 0);
   if (n >= 3 || (p.sid && ns >= 5)) throw new Error('Ya recibimos sus solicitudes. Un asesor le contactará pronto para confirmarlas.');
@@ -2198,23 +2200,23 @@ function apiPublicCalendarSubmit(_u, p) {
     var me = calNorm({ ID_EVENTO: 'nuevo', FECHA_INICIO: fecha, FECHA_FIN: fecha, TODO_EL_DIA: todo, HORA_INICIO: hi, HORA_FIN: hf, ID_PROYECTO: idp });
     var choque = readAll(CAL_SHEET).map(calNorm).filter(function (e) { return e.id && e.inicio && calOverlap(me, e); })[0];
     if (choque) throw new Error(choque.todo ? 'Esa fecha ya no está disponible. Elija otra fecha.' : 'Ese horario se cruza con otra reserva (' + choque.hi + ' – ' + choque.hf + '). Elija otro horario.');
-    var ev = { ID_EVENTO: uid('CAL'), TITULO: 'Solicitud web: ' + nombre, DESCRIPCION: '', NOTA_INTERNA: msg, ID_PROYECTO: idp, FECHA_INICIO: fecha, FECHA_FIN: fecha, TODO_EL_DIA: todo, HORA_INICIO: hi, HORA_FIN: hf, TIPO: 'RESERVA', MOSTRAR_TITULO: 'NO', COLOR: '', ID_USUARIO: '', FECHA_REGISTRO: nowStr(), FECHA_ACTUALIZACION: nowStr(), ESTADO: 'PENDIENTE', ORIGEN: 'WEB', CONTACTO: JSON.stringify({ nombre: nombre, telefono: tel, correo: mail, mensaje: msg }) };
+    var ev = { ID_EVENTO: uid('CAL'), TITULO: 'Solicitud web: ' + nombre, DESCRIPCION: '', NOTA_INTERNA: msg, ID_PROYECTO: idp, FECHA_INICIO: fecha, FECHA_FIN: fecha, TODO_EL_DIA: todo, HORA_INICIO: hi, HORA_FIN: hf, TIPO: 'RESERVA', MOSTRAR_TITULO: 'NO', COLOR: '', ID_USUARIO: '', FECHA_REGISTRO: nowStr(), FECHA_ACTUALIZACION: nowStr(), ESTADO: 'PENDIENTE', ORIGEN: 'WEB', CONTACTO: JSON.stringify({ nombre: nombre, telefono: tel, correo: mail, mensaje: msg, idAsesor: ase ? ase.ID_USUARIO : '', asesor: ase ? ase.NOMBRE_COMPLETO : '' }) };
     appendObj(CAL_SHEET, ev);
     return ev;
   });
   cache.put(rk, String(n + 1), 86400); if (p.sid) cache.put(sk, String(ns + 1), 3600);
   var hor = todo === 'SI' ? 'Todo el día' : hi + ' a ' + hf, sellerId = '';
   try { // también queda en «Contactos WhatsApp → Clics registrados» y en las actividades del vendedor asignado
-    var wc = resolveContact(null, pr); sellerId = wc && wc.ID_VENDEDOR !== 'GENERAL' ? wc.ID_VENDEDOR : '';
+    var wc = resolveContact(null, pr); sellerId = ase ? ase.ID_USUARIO : (wc && wc.ID_VENDEDOR !== 'GENERAL' ? wc.ID_VENDEDOR : '');
     appendObj('INTERACCIONES_WHATSAPP', { ID_INTERACCION: uid('INT'), FECHA_HORA: nowStr(), ID_PROYECTO: idp, ID_LOTE: '', ID_VENDEDOR: sellerId, ID_CONTACTO: wc ? wc.ID_CONTACTO : '', TIPO_BOTON: 'SOLICITUD', DATOS: JSON.stringify({ nombre: nombre, telefono: tel, correo: mail, mensaje: 'Visita elegida: ' + fecha + ' ' + hor + (msg ? ' · ' + msg : '') }) });
     if (sellerId) logActivity(sellerId, 'CONSULTA', 'Visita elegida desde la página pública: ' + nombre + ' (' + tel + ') · ' + fecha + ' ' + hor, { proj: idp }, { origen: 'AUTOMATICO', key: 'CALSOL|' + d.ID_EVENTO });
   } catch (x) {}
   audit(null, 'CALENDARIO_SOLICITUD', 'CALENDARIO', d.ID_EVENTO, fecha + ' · ' + hor + ' · ' + nombre);
   notifyEvent('SOLICITUD_FECHA', d.ID_EVENTO, 'CALENDARIO', sellerId, 'Nueva visita solicitada - ' + fecha + ' ' + hor,
-    '<p>Un visitante eligió una fecha en el calendario de la página pública. Quedó como <b>Por confirmar</b>.</p><p>Fecha: <b>' + esc(fecha) + '</b><br>Horario: ' + esc(hor) + (pr ? '<br>Proyecto: ' + esc(pr.NOMBRE) : '') + '<br>Nombre: ' + esc(nombre) + '<br>Teléfono: ' + esc(tel) + (mail ? '<br>Correo: ' + esc(mail) : '') + (msg ? '<br>Mensaje: ' + esc(msg) : '') + '</p><p>Confírmela o recházela desde el panel: menú <b>Calendario</b>.</p>');
+    '<p>Un visitante eligió una fecha en el calendario de la página pública. Quedó como <b>Por confirmar</b>.</p><p>Fecha: <b>' + esc(fecha) + '</b><br>Horario: ' + esc(hor) + (pr ? '<br>Proyecto: ' + esc(pr.NOMBRE) : '') + (ase ? '<br>Asesor elegido por el cliente: <b>' + esc(ase.NOMBRE_COMPLETO) + '</b>' : (sellerId ? '<br>Asesor asignado: <b>' + esc(sellerName(sellerId)) + '</b>' : '')) + '<br>Nombre: ' + esc(nombre) + '<br>Teléfono: ' + esc(tel) + (mail ? '<br>Correo: ' + esc(mail) : '') + (msg ? '<br>Mensaje: ' + esc(msg) : '') + '</p><p>Confírmela o recházela desde el panel: menú <b>Calendario</b>.</p>');
   var enviado = false;
-  if (mail) { try { enviado = sendClientVisitMail('SOLICITUD', d, pr, { nombre: nombre, telefono: tel, correo: mail, fecha: fecha, hor: hor }); } catch (x) {} }
-  return { fecha: fecha, todo: todo === 'SI', hi: hi, hf: hf, codigo: d.ID_EVENTO, proyecto: pr ? pr.NOMBRE : '', direccion: pr ? [pr.DIRECCION, pr.DISTRITO, pr.PROVINCIA].filter(Boolean).join(', ') : '', correoEnviado: enviado, registrado: d.FECHA_REGISTRO };
+  if (mail) { try { enviado = sendClientVisitMail('SOLICITUD', d, pr, { nombre: nombre, telefono: tel, correo: mail, fecha: fecha, hor: hor, asesor: sellerId ? sellerName(sellerId) : '' }); } catch (x) {} }
+  return { fecha: fecha, todo: todo === 'SI', hi: hi, hf: hf, codigo: d.ID_EVENTO, proyecto: pr ? pr.NOMBRE : '', direccion: pr ? [pr.DIRECCION, pr.DISTRITO, pr.PROVINCIA].filter(Boolean).join(', ') : '', correoEnviado: enviado, registrado: d.FECHA_REGISTRO, asesor: sellerId ? sellerName(sellerId) : '' };
 }
 function apiCalendarConfirm(user, p) {
   var id = reqStr(p.id, 'Evento', 40);
@@ -2226,7 +2228,8 @@ function apiCalendarConfirm(user, p) {
     audit(user, 'CALENDARIO_CONFIRMAR', 'CALENDARIO', id, e.TITULO + ' · ' + calDate(e.FECHA_INICIO));
     var ct = null; try { ct = e.CONTACTO ? JSON.parse(String(e.CONTACTO)) : null; } catch (x) {}
     var enviado = false;
-    if (ct && ct.correo) { try { var n0 = calNorm(e), pr0 = n0.idProyecto ? findOne('PROYECTOS', 'ID_PROYECTO', n0.idProyecto) : null; enviado = sendClientVisitMail('CONFIRMADA', e, pr0, { nombre: ct.nombre, telefono: ct.telefono, correo: ct.correo, fecha: n0.inicio, hor: n0.todo ? 'Todo el día' : n0.hi + ' a ' + n0.hf }); } catch (x) {} }
+    if (ct && ct.correo) { try { var n0 = calNorm(e), pr0 = n0.idProyecto ? findOne('PROYECTOS', 'ID_PROYECTO', n0.idProyecto) : null; enviado = sendClientVisitMail('CONFIRMADA', e, pr0, { nombre: ct.nombre, telefono: ct.telefono, correo: ct.correo, fecha: n0.inicio, hor: n0.todo ? 'Todo el día' : n0.hi + ' a ' + n0.hf, asesor: ct.asesor || '' }); } catch (x) {} }
+    if (ct && ct.idAsesor) { try { var n1 = calNorm(e); notifyEvent('VISITA_CONFIRMADA', id, 'CALENDARIO', ct.idAsesor, 'Visita confirmada - ' + n1.inicio + ' ' + (n1.todo ? 'Todo el día' : n1.hi + ' a ' + n1.hf), '<p>La administración <b>confirmó</b> la visita.</p><p>Fecha: <b>' + esc(n1.inicio) + '</b><br>Horario: ' + esc(n1.todo ? 'Todo el día' : n1.hi + ' a ' + n1.hf) + '<br>Cliente: ' + esc(ct.nombre || '') + '<br>Teléfono: ' + esc(ct.telefono || '') + '</p>'); } catch (x) {} }
     return { ok: true, correoCliente: enviado };
   });
 }
@@ -2316,7 +2319,7 @@ function sendClientVisitMail(tipo, ev, pr, c) {
   var inner = '<p>Hola <b>' + esc(c.nombre) + '</b>,</p>' +
     (conf ? '<p>¡Tu visita está <b>confirmada</b>! Te esperamos en la fecha y hora indicadas.</p>' : '<p>Recibimos tu solicitud de visita. Esta es tu <b>constancia de reserva</b>. Un asesor te llamará para confirmarla.</p>') +
     '<p style="margin:14px 0">' + badge + '</p>' +
-    '<table style="width:100%;border-collapse:collapse;border:1px solid #e3e8ef;border-radius:10px">' + row('N.º de reserva', esc(cod)) + row('Fecha', esc(fechaLarga(c.fecha))) + row('Horario', esc(c.hor)) + (pr ? row('Proyecto', esc(pr.NOMBRE)) : '') + (lug ? row('Lugar', esc(lug)) : '') + row('A nombre de', esc(c.nombre)) + row('Teléfono', esc(c.telefono)) + '</table>' +
+    '<table style="width:100%;border-collapse:collapse;border:1px solid #e3e8ef;border-radius:10px">' + row('N.º de reserva', esc(cod)) + row('Fecha', esc(fechaLarga(c.fecha))) + row('Horario', esc(c.hor)) + (pr ? row('Proyecto', esc(pr.NOMBRE)) : '') + (lug ? row('Lugar', esc(lug)) : '') + (c.asesor ? row('Tu asesor', esc(c.asesor)) : '') + row('A nombre de', esc(c.nombre)) + row('Teléfono', esc(c.telefono)) + '</table>' +
     (map ? '<p style="margin:16px 0"><a href="' + esc(map) + '" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#1f3a5f;color:#fff;text-decoration:none;font-weight:bold">📍 Ver ubicación en Google Maps</a></p>' : '') +
     '<p style="font-size:13px;color:#475569">' + (conf ? 'Si no puedes asistir, avísanos para reprogramar tu visita.' : 'Tu fecha queda separada mientras la confirmamos. Si necesitas cambiarla, responde a este correo o llámanos.') + '</p>' +
     (e.tel || e.mail || e.dir ? '<p style="font-size:13px;color:#475569">Contacto: ' + [e.tel, e.mail, e.dir].filter(Boolean).map(esc).join(' · ') + '</p>' : '');
