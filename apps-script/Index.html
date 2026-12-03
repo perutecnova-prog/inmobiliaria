@@ -2299,10 +2299,43 @@ function visitProof(r, x) {
     '<table class="vp-tb">' + row('Fecha', esc(dLong(r.fecha))) + row('Horario', esc(r.todo ? 'Todo el día' : r.hi + ' a ' + r.hf)) + row('Proyecto', esc(r.proyecto || '')) + row('Lugar', esc(r.direccion || '')) + row('A nombre de', esc(x.nombre)) + row('Teléfono', esc(x.tel)) + row('Registrado', esc(fmtDate ? fmtDate(r.registrado || '') : (r.registrado || ''))) + '</table>' +
     '<p class="vp-nt">' + ico('phone') + '<span>Un asesor te llamará para <b>confirmar tu visita</b>. ' + (r.correoEnviado ? 'También te enviamos esta constancia a tu correo <b>' + esc(x.correo) + '</b>.' : 'Guarda esta constancia (descárgala en PDF o toma una captura de pantalla).') + '</span></p>' +
     (e.tel || e.mail ? '<p class="vp-ft">' + esc([c.empresa, e.tel, e.mail].filter(Boolean).join(' · ')) + '</p>' : '') + '</div>';
-  var m = modal({ title: '¡Visita separada!', sub: 'Esta es tu constancia', body: body, foot: '<button class="btn" data-x>Cerrar</button><button class="btn btn-primary" data-pr>' + ico('download') + ' Imprimir / Guardar PDF</button>' });
+  var m = modal({ title: '¡Visita separada!', sub: 'Esta es tu constancia', body: body, foot: '<button class="btn" data-x>Cerrar</button><button class="btn btn-primary" data-pr>' + ico('download') + ' Descargar constancia (PDF)</button>' });
   $('[data-x]', m.el).onclick = m.close;
-  $('[data-pr]', m.el).onclick = function () { document.body.classList.add('vp-print'); setTimeout(function () { try { window.print(); } catch (z) {} document.body.classList.remove('vp-print'); }, 50); };
+  $('[data-pr]', m.el).onclick = function () { try { visitProofPdf(r, x); } catch (z) { toast('No se pudo generar el PDF. Toma una captura de pantalla de tu constancia.', 'err'); } };
   PUB.lastProof = { r: r, x: x };
+}
+/* Constancia de visita en PDF: una sola hoja A5, dibujada en el navegador (mismo generador que el ticket de venta) */
+function visitProofPdf(r, x) {
+  var c = S.cfg || {}, e = c.emp || {}, W = 1240, H = 1754, M = 80, FF = getComputedStyle(document.body).fontFamily || 'sans-serif';
+  var P = (getComputedStyle(document.body).getPropertyValue('--primary') || '').trim(); if (!/^#[0-9a-f]{6}$/i.test(P)) P = '#0f2a43';
+  var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var g = cv.getContext('2d');
+  function t(s, xx, y, size, o) { o = o || {}; g.font = (o.w || 600) + ' ' + size + 'px ' + FF; g.fillStyle = o.col || '#1f2347'; g.textAlign = o.al || 'left'; g.textBaseline = 'alphabetic'; s = String(s || ''); if (o.max) { while (g.measureText(s).width > o.max && s.length > 3) s = s.slice(0, -2) + '…'; } g.fillText(s, xx, y); }
+  function wrap(s, xx, y, size, max, lh, o) { o = o || {}; g.font = (o.w || 500) + ' ' + size + 'px ' + FF; var ws = String(s || '').split(' '), line = '', n = 0; ws.forEach(function (w) { var tt = line ? line + ' ' + w : w; if (g.measureText(tt).width > max && line) { t(line, xx, y + n * lh, size, o); n++; line = w; } else line = tt; }); if (line) { t(line, xx, y + n * lh, size, o); n++; } return n * lh; }
+  function rr(xx, y, w, h, rad, fill) { g.beginPath(); g.moveTo(xx + rad, y); g.arcTo(xx + w, y, xx + w, y + h, rad); g.arcTo(xx + w, y + h, xx, y + h, rad); g.arcTo(xx, y + h, xx, y, rad); g.arcTo(xx, y, xx + w, y, rad); g.closePath(); g.fillStyle = fill; g.fill(); }
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  g.fillStyle = P; g.fillRect(0, 0, W, 300);
+  t(c.empresa || 'Inmobiliaria', M, 120, 52, { w: 800, col: '#fff', max: W - 2 * M });
+  if (c.slogan) t(c.slogan, M, 172, 30, { w: 500, col: 'rgba(255,255,255,.8)', max: W - 2 * M });
+  t('CONSTANCIA DE RESERVA DE VISITA', M, 250, 30, { w: 800, col: '#ffd98a' });
+  var y = 400;
+  t('N.º de reserva', W / 2, y, 30, { w: 600, col: '#64748b', al: 'center' });
+  t(r.codigo, W / 2, y + 66, 60, { w: 900, al: 'center' });
+  rr(W / 2 - 220, y + 110, 440, 74, 37, '#fef3c7'); t('POR CONFIRMAR', W / 2, y + 160, 34, { w: 900, col: '#b45309', al: 'center' });
+  y = 720;
+  var rows = [['Fecha', dLong(r.fecha)], ['Horario', r.todo ? 'Todo el día' : r.hi + ' a ' + r.hf], ['Proyecto', r.proyecto], ['Lugar', r.direccion], ['A nombre de', x.nombre], ['Teléfono', x.tel], ['Registrado', fmtDate(r.registrado || '')]].filter(function (q) { return q[1]; });
+  rows.forEach(function (q) {
+    t(q[0], M, y, 30, { w: 500, col: '#64748b' });
+    var h = wrap(q[1], 440, y, 32, W - 440 - M, 42, { w: 800 });
+    y += Math.max(h, 42) + 26; g.strokeStyle = '#e5e7eb'; g.lineWidth = 2; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(M, y - 42); g.lineTo(W - M, y - 42); g.stroke(); g.setLineDash([]);
+  });
+  y += 20; rr(M, y, W - 2 * M, 190, 24, '#f1f5f9');
+  wrap('Un asesor te llamará para confirmar tu visita. Presenta esta constancia (impresa o en tu celular) el día de la visita. Si necesitas cambiar la fecha, comunícate con nosotros.', M + 40, y + 62, 30, W - 2 * M - 80, 42, { w: 600, col: '#334155' });
+  var ft = [e.tel, e.mail, e.dir].filter(Boolean).join('  ·  ');
+  g.fillStyle = P; g.fillRect(0, H - 120, W, 120);
+  t(ft || (c.empresa || ''), W / 2, H - 52, 28, { w: 600, col: '#fff', al: 'center', max: W - 2 * M });
+  var blob = pdfFromJpegs([canvasJpeg(cv)], 419.53, 595.28), name = 'Constancia_visita_' + r.codigo + '.pdf';
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  toast('Constancia descargada: ' + name, 'ok');
 }
 ACT.vproof = function () { if (PUB.lastProof) visitProof(PUB.lastProof.r, PUB.lastProof.x); };
 function bindLead(app) {
@@ -4580,7 +4613,25 @@ PAGES.registro = async function (box) {
   };
 };
 PAGES.notificaciones = function (box) {
-  CUR = ListView(box, { action: 'notificationsList', searchPh: 'Buscar asunto o correo…', cols: [{ t: 'Fecha', f: function (r) { return esc(fmtDate(r.FECHA_ENVIO)); } }, { t: 'Tipo', k: 'TIPO_OPERACION' }, { t: 'Destinatario', f: function (r) { return esc(r.CORREO_DESTINATARIO) + '<div class="small muted">' + esc(r.TIPO_DESTINATARIO) + '</div>'; } }, { t: 'Asunto', k: 'ASUNTO' }, { t: 'Estado', f: function (r) { return badge(r.ESTADO_ENVIO) + (r.ERROR_ENVIO ? '<div class="small err">' + esc(r.ERROR_ENVIO) + '</div>' : ''); } }, { t: 'Intentos', k: 'INTENTOS' }] });
+  box.innerHTML = '<div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>¿No llegan los correos?</b><div class="small muted">Envía un correo de prueba a tu propio correo y te mostramos qué está fallando.</div></div><button class="btn btn-primary" id="mtest">' + ico('mail') + ' Probar envío de correo</button></div><div id="mres"></div></div><div id="nlist"></div>';
+  $('#mtest', box).onclick = async function () {
+    var b = this, res = $('#mres', box); b.disabled = true; res.innerHTML = '<div class="sk" style="margin-top:12px"></div>';
+    try {
+      var d = await api('mailTest', {}), tips = [];
+      if (!d.enviado) {
+        if (/autoriz|permission|permiso|Authorization/i.test(d.error)) tips.push('Falta autorizar el envío de correos: en el editor de Apps Script ejecute la función <b>probarCorreo</b> y acepte los permisos.');
+        if (/cuota|quota|limit/i.test(d.error)) tips.push('Se acabó la cuota diaria de correos de Google (100 al día en cuentas Gmail). Se renueva en 24 horas.');
+        if (!tips.length) tips.push('Revise el mensaje de error. Si dice algo de permisos, ejecute <b>probarCorreo</b> en el editor.');
+      }
+      d.admins.forEach(function (a) { if (!a.activo || !a.valido) tips.push('El administrador <b>' + esc(a.nombre) + '</b> ' + (!a.valido ? 'no tiene un correo válido (' + esc(a.correo || 'vacío') + ')' : 'está inactivo') + ': no recibirá avisos.'); });
+      res.innerHTML = '<div style="margin-top:12px;padding:14px;border-radius:14px;background:' + (d.enviado ? 'rgba(22,163,74,.1)' : 'rgba(220,38,38,.08)') + '">' +
+        (d.enviado ? '<b style="color:#15803d">✔ Correo de prueba enviado a ' + esc(d.destino) + '.</b> Revise su bandeja de entrada y la carpeta de spam.' : '<b style="color:#b91c1c">✖ No se pudo enviar:</b> ' + esc(d.error)) +
+        '<div class="small" style="margin-top:8px;line-height:1.7">Los correos salen desde la cuenta: <b>' + esc(d.ejecutaComo) + '</b>' + (d.cuota !== null ? ' · Correos disponibles hoy: <b>' + esc(d.cuota) + '</b>' : '') + ' · Envíos con error registrados: <b>' + esc(d.errores) + '</b>' + (d.ultimoError ? '<br>Último error: <i>' + esc(d.ultimoError) + '</i>' : '') + '</div>' +
+        (tips.length ? '<ul class="small" style="margin:8px 0 0;padding-left:18px">' + tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+    } catch (e) { res.innerHTML = '<div class="err" style="margin-top:12px">' + esc(e.message) + (/no válida/i.test(e.message) ? ' — El servidor aún tiene la versión anterior: reemplace Code.gs y Backend.gs y publique una nueva versión.' : '') + '</div>'; }
+    finally { b.disabled = false; }
+  };
+  CUR = ListView($('#nlist', box), { action: 'notificationsList', searchPh: 'Buscar asunto o correo…', cols: [{ t: 'Fecha', f: function (r) { return esc(fmtDate(r.FECHA_ENVIO)); } }, { t: 'Tipo', k: 'TIPO_OPERACION' }, { t: 'Destinatario', f: function (r) { return esc(r.CORREO_DESTINATARIO) + '<div class="small muted">' + esc(r.TIPO_DESTINATARIO) + '</div>'; } }, { t: 'Asunto', k: 'ASUNTO' }, { t: 'Estado', f: function (r) { return badge(r.ESTADO_ENVIO) + (r.ERROR_ENVIO ? '<div class="small err">' + esc(r.ERROR_ENVIO) + '</div>' : ''); } }, { t: 'Intentos', k: 'INTENTOS' }] });
 };
 /* ===== Contador de visitas: un identificador anónimo por navegador; la misma persona cuenta una sola vez */
 function vflag(cc) { return /^[A-Z]{2}$/.test(cc || '') && cc !== 'ZZ' ? String.fromCodePoint(127397 + cc.charCodeAt(0), 127397 + cc.charCodeAt(1)) : '🌐'; }
