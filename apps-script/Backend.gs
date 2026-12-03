@@ -1298,6 +1298,7 @@ function notifyEvent(tipo, opId, tipoOp, sellerId, subject, innerHtml) {
 }
 function retryNotificationsJob() {
   readAll('NOTIFICACIONES').filter(function (n) { return n.ESTADO_ENVIO === 'ERROR' && num(n.INTENTOS) < 5 && n.CUERPO; }).slice(0, 30).forEach(function (n) {
+    if (n.TIPO_DESTINATARIO === 'CLIENTE') { sendClientMail(n.CORREO_DESTINATARIO, n.CLAVE_IDEMPOTENCIA, n.TIPO_OPERACION, n.ID_OPERACION, n.ASUNTO, n.CUERPO); return; } // correos a clientes
     var u = findOne('USUARIOS', 'ID_USUARIO', n.ID_DESTINATARIO); if (!u) return;
     var k = String(n.CLAVE_IDEMPOTENCIA).split('|');
     sendNotification(u, k[0], n.ID_OPERACION, n.TIPO_OPERACION, n.ASUNTO, n.CUERPO, n.ID_ARCHIVO_PDF, k.slice(3).join('|'));
@@ -2211,7 +2212,9 @@ function apiPublicCalendarSubmit(_u, p) {
   audit(null, 'CALENDARIO_SOLICITUD', 'CALENDARIO', d.ID_EVENTO, fecha + ' · ' + hor + ' · ' + nombre);
   notifyEvent('SOLICITUD_FECHA', d.ID_EVENTO, 'CALENDARIO', sellerId, 'Nueva visita solicitada - ' + fecha + ' ' + hor,
     '<p>Un visitante eligió una fecha en el calendario de la página pública. Quedó como <b>Por confirmar</b>.</p><p>Fecha: <b>' + esc(fecha) + '</b><br>Horario: ' + esc(hor) + (pr ? '<br>Proyecto: ' + esc(pr.NOMBRE) : '') + '<br>Nombre: ' + esc(nombre) + '<br>Teléfono: ' + esc(tel) + (mail ? '<br>Correo: ' + esc(mail) : '') + (msg ? '<br>Mensaje: ' + esc(msg) : '') + '</p><p>Confírmela o recházela desde el panel: menú <b>Calendario</b>.</p>');
-  return { fecha: fecha, todo: todo === 'SI', hi: hi, hf: hf };
+  var enviado = false;
+  if (mail) { try { enviado = sendClientVisitMail('SOLICITUD', d, pr, { nombre: nombre, telefono: tel, correo: mail, fecha: fecha, hor: hor }); } catch (x) {} }
+  return { fecha: fecha, todo: todo === 'SI', hi: hi, hf: hf, codigo: d.ID_EVENTO, proyecto: pr ? pr.NOMBRE : '', direccion: pr ? [pr.DIRECCION, pr.DISTRITO, pr.PROVINCIA].filter(Boolean).join(', ') : '', correoEnviado: enviado, registrado: d.FECHA_REGISTRO };
 }
 function apiCalendarConfirm(user, p) {
   var id = reqStr(p.id, 'Evento', 40);
@@ -2221,7 +2224,10 @@ function apiCalendarConfirm(user, p) {
     if (e.ESTADO !== 'PENDIENTE') throw new Error('Este evento ya está confirmado');
     updateObj(CAL_SHEET, 'ID_EVENTO', id, { ESTADO: 'CONFIRMADO', ID_USUARIO: user.ID_USUARIO, FECHA_ACTUALIZACION: nowStr() });
     audit(user, 'CALENDARIO_CONFIRMAR', 'CALENDARIO', id, e.TITULO + ' · ' + calDate(e.FECHA_INICIO));
-    return true;
+    var ct = null; try { ct = e.CONTACTO ? JSON.parse(String(e.CONTACTO)) : null; } catch (x) {}
+    var enviado = false;
+    if (ct && ct.correo) { try { var n0 = calNorm(e), pr0 = n0.idProyecto ? findOne('PROYECTOS', 'ID_PROYECTO', n0.idProyecto) : null; enviado = sendClientVisitMail('CONFIRMADA', e, pr0, { nombre: ct.nombre, telefono: ct.telefono, correo: ct.correo, fecha: n0.inicio, hor: n0.todo ? 'Todo el día' : n0.hi + ' a ' + n0.hf }); } catch (x) {} }
+    return { ok: true, correoCliente: enviado };
   });
 }
 function apiCalendarPending(user) {
@@ -2276,4 +2282,44 @@ function apiVisitsStats(user) {
   out.paises = Object.keys(paises).map(function (k) { return paises[k]; }).sort(function (a, b) { return b.n - a.n; });
   out.dias = dias;
   return out;
+}
+
+// ================================================================= constancia de visita para el cliente (correo)
+var DIAS_ES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], MESES_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
+function fechaLarga(s) { var p = String(s || '').substr(0, 10).split('-'); if (p.length !== 3) return s; var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); return DIAS_ES[d.getUTCDay()] + ' ' + (+p[2]) + ' de ' + MESES_ES[+p[1] - 1] + ' de ' + p[0]; }
+// Envía un correo a un cliente (no es usuario del sistema). Queda registrado en NOTIFICACIONES y no se repite (misma clave).
+function sendClientMail(to, key, tipoOp, opId, subject, html) {
+  if (!isEmail(String(to || ''))) return false;
+  return withLock(function () {
+    var ex = readAll('NOTIFICACIONES').filter(function (n) { return n.CLAVE_IDEMPOTENCIA === key; })[0];
+    if (ex && ex.ESTADO_ENVIO === 'ENVIADO') return true;
+    var estado = 'ENVIADO', err = '';
+    try {
+      if (MailApp.getRemainingDailyQuota() <= 0) throw new Error('Cuota diaria de correo agotada');
+      var e = companyInfo(), o = { to: to, subject: subject, htmlBody: html, name: cfg('NOMBRE_EMPRESA', 'Inmobiliaria') };
+      if (e.mail) o.replyTo = e.mail;
+      MailApp.sendEmail(o);
+    } catch (x) { estado = 'ERROR'; err = String(x.message || x).substr(0, 300); }
+    var f = { ID_OPERACION: opId, TIPO_OPERACION: tipoOp, ID_DESTINATARIO: '', CORREO_DESTINATARIO: to, TIPO_DESTINATARIO: 'CLIENTE', ASUNTO: subject, FECHA_ENVIO: nowStr(), ESTADO_ENVIO: estado, ERROR_ENVIO: err, ID_ARCHIVO_PDF: '', CLAVE_IDEMPOTENCIA: key, CUERPO: html.substr(0, 45000) };
+    if (ex) { f.INTENTOS = num(ex.INTENTOS) + 1; updateObj('NOTIFICACIONES', 'ID_NOTIFICACION', ex.ID_NOTIFICACION, f); }
+    else { f.ID_NOTIFICACION = uid('NTF'); f.INTENTOS = 1; appendObj('NOTIFICACIONES', f); }
+    return estado === 'ENVIADO';
+  });
+}
+// tipo: 'SOLICITUD' (al reservar: «Por confirmar») o 'CONFIRMADA' (cuando el administrador la confirma)
+function sendClientVisitMail(tipo, ev, pr, c) {
+  var conf = tipo === 'CONFIRMADA', e = companyInfo(), emp = cfg('NOMBRE_EMPRESA', 'Inmobiliaria'), cod = String(ev.ID_EVENTO || '');
+  var lug = pr ? [pr.DIRECCION, pr.DISTRITO, pr.PROVINCIA, pr.DEPARTAMENTO].filter(Boolean).join(', ') : '';
+  var map = pr && pr.LATITUD !== '' && pr.LONGITUD !== '' && pr.LATITUD != null ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(pr.LATITUD + ',' + pr.LONGITUD) : '';
+  var row = function (k, v) { return '<tr><td style="padding:8px 10px;color:#64748b;font-size:13px;width:38%;border-bottom:1px solid #eef1f5">' + k + '</td><td style="padding:8px 10px;font-size:14px;font-weight:bold;color:#1f2347;border-bottom:1px solid #eef1f5">' + v + '</td></tr>'; };
+  var badge = conf ? '<span style="display:inline-block;padding:6px 14px;border-radius:99px;background:#dcfce7;color:#15803d;font-weight:bold">✔ VISITA CONFIRMADA</span>' : '<span style="display:inline-block;padding:6px 14px;border-radius:99px;background:#fef3c7;color:#b45309;font-weight:bold">⏳ POR CONFIRMAR</span>';
+  var inner = '<p>Hola <b>' + esc(c.nombre) + '</b>,</p>' +
+    (conf ? '<p>¡Tu visita está <b>confirmada</b>! Te esperamos en la fecha y hora indicadas.</p>' : '<p>Recibimos tu solicitud de visita. Esta es tu <b>constancia de reserva</b>. Un asesor te llamará para confirmarla.</p>') +
+    '<p style="margin:14px 0">' + badge + '</p>' +
+    '<table style="width:100%;border-collapse:collapse;border:1px solid #e3e8ef;border-radius:10px">' + row('N.º de reserva', esc(cod)) + row('Fecha', esc(fechaLarga(c.fecha))) + row('Horario', esc(c.hor)) + (pr ? row('Proyecto', esc(pr.NOMBRE)) : '') + (lug ? row('Lugar', esc(lug)) : '') + row('A nombre de', esc(c.nombre)) + row('Teléfono', esc(c.telefono)) + '</table>' +
+    (map ? '<p style="margin:16px 0"><a href="' + esc(map) + '" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#1f3a5f;color:#fff;text-decoration:none;font-weight:bold">📍 Ver ubicación en Google Maps</a></p>' : '') +
+    '<p style="font-size:13px;color:#475569">' + (conf ? 'Si no puedes asistir, avísanos para reprogramar tu visita.' : 'Tu fecha queda separada mientras la confirmamos. Si necesitas cambiarla, responde a este correo o llámanos.') + '</p>' +
+    (e.tel || e.mail || e.dir ? '<p style="font-size:13px;color:#475569">Contacto: ' + [e.tel, e.mail, e.dir].filter(Boolean).map(esc).join(' · ') + '</p>' : '');
+  var subject = (conf ? 'Visita confirmada' : 'Constancia de reserva de visita') + ' · ' + fechaLarga(c.fecha) + ' · ' + emp;
+  return sendClientMail(c.correo, 'CLIENTE_VISITA_' + tipo + '|' + cod, 'CALENDARIO', cod, subject, emailWrap(conf ? 'Tu visita está confirmada' : 'Constancia de reserva de visita', inner));
 }
