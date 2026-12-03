@@ -1265,7 +1265,7 @@ body.modal-open .story{display:none}
 @media(max-width:560px){.pd-stats{grid-template-columns:1fr 1fr}.pd-st{padding:11px;gap:9px;flex-direction:row;align-items:center}.pd-st i{width:34px;height:34px}.pd-st b{font-size:14.5px}.pd-price b{font-size:28px}.pd-cap h2{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.md,.ov{animation:none}.pd-s>i::after{transition:none}}
 /* ===== Banner en celulares de pantalla pequeña: todo más compacto (no cambia escritorio ni tablet) */
-@media(max-width:480px){
+@media(max-width:600px){
  .bnr{padding:8px 8px 0}
  .bnr-in{border-radius:20px}.bnr-in::after{inset:6px;border-radius:15px}
  .bnr-txt{padding:38px 16px 8px;gap:11px}
@@ -1290,7 +1290,7 @@ body.modal-open .story{display:none}
  .bnr-qr .bnr-qt span{font-size:11px}.bnr-qr .bnr-qt b{font-size:19px}.bnr-qr .bnr-qt small{font-size:9.5px}
  .bnr-bar{margin:-16px 8px 0;padding:8px;border-radius:18px}
 }
-@media(max-width:360px){
+@media(max-width:400px){
  .bnr-txt{padding:36px 13px 6px;gap:9px}
  .bnr h1 .l1{font-size:15px}
  .bnr h1 .l2,.bnr h1 .l3{font-size:32px}
@@ -1299,6 +1299,19 @@ body.modal-open .story{display:none}
  .bnr-sun small{font-size:8px}.bnr-sun img{height:20px}
  .bnr-per,.bnr-per.cut,.bnr-per.frame{height:240px}
  .bnr-per.frame .bnr-fr{width:150px}
+}
+/* Control del carrusel del banner (flechas, barras y pausa) compacto en celulares */
+@media(max-width:900px){
+ .bnr-nav{top:12px;right:12px;gap:2px;padding:2px 3px 2px 7px;max-width:calc(100% - 24px);background:rgba(10,15,25,.32)}
+ .bnr-nav>button[data-bd]{display:none}
+ .bnr-nav>button{width:20px;height:20px}.bnr-nav>button svg{width:10px;height:10px}
+ .bnr-pg{gap:3px;padding:0 2px}.bnr-pg button{width:8px;height:3px}.bnr-pg button.on{width:14px}
+ .bnr-vp{top:12px;right:12px;width:26px;height:26px}.bnr-vp svg{width:11px;height:11px}
+}
+@media(max-width:400px){
+ .bnr-nav{top:10px;right:10px;padding:2px 2px 2px 6px}
+ .bnr-nav>button{width:18px;height:18px}.bnr-nav>button svg{width:9px;height:9px}
+ .bnr-pg button{width:6px;height:3px}.bnr-pg button.on{width:12px}
 }
 </style>
 </head>
