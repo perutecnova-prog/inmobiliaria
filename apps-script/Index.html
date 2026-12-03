@@ -1216,7 +1216,7 @@ function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.
 var BADGE = { DISPONIBLE: 'ok', SEPARADO: 'warn', VENDIDO: 'info', BLOQUEADO: 'danger', APROBADO: 'ok', 'PENDIENTE DE VALIDACIÓN': 'warn', RECHAZADO: 'danger', OBSERVADO: 'warn', 'DUPLICADO POTENCIAL': 'danger', ACTIVO: 'ok', INACTIVO: 'muted', CONFIRMADA: 'ok', PENDIENTE: 'warn', VENCIDA: 'muted', ANULADA: 'danger', CONVERTIDA: 'info', ACTIVA: 'ok', PAGADA: 'info', HABILITADA: 'ok', AUTORIZADA: 'warn', ENVIADO: 'ok', ERROR: 'danger', EJECUTADA: 'ok', EXPIRADA: 'muted', ADMIN: 'info', VENDEDOR: 'muted', OK: 'ok', SI: 'ok', NO: 'muted' };
 function badge(s) { return '<span class="badge b-' + (BADGE[s] || 'muted') + '">' + esc(s) + '</span>'; }
 function busy(d) { S._b = (S._b || 0) + d; var b = $('#bar'); if (b) { b.style.width = S._b > 0 ? '70%' : '100%'; if (S._b <= 0) setTimeout(function () { if (!S._b) b.style.width = '0'; }, 250); } }
-function toast(msg, type) { var t = document.createElement('div'); t.className = 'toast ' + (type || ''); t.textContent = msg; $('#toasts').appendChild(t); setTimeout(function () { t.remove(); }, type === 'err' ? 6500 : 3500); }
+function toast(msg, type) { var t = document.createElement('div'); t.className = 'toast ' + (type || ''); t.textContent = msg; $('#toasts').appendChild(t); setTimeout(function () { t.remove(); }, type === 'err' ? (String(msg).length > 120 ? 14000 : 6500) : 3500); }
 /* Conexión con el servidor:
    - Dentro de Google Apps Script: google.script.run (como siempre).
    - Publicado en Vercel u otro hosting: fetch() a la URL /exec de Apps Script (window.APP_API_URL), mismo formato de respuesta. */
@@ -1240,8 +1240,25 @@ function apiRaw(action, payload, quiet) {
     fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: S.token || '', action: action, payload: payload || {} }) })
       .then(function (r) { if (!r.ok) throw new Error('El servidor respondió con error ' + r.status + '. Intente de nuevo.'); return r.text(); })
       .then(function (t) { var j; try { j = JSON.parse(t); } catch (e) { throw new Error('El servidor no respondió correctamente. Verifique que Apps Script esté implementado con acceso «Cualquier usuario».'); } done(j); })
-      .catch(function (e) { bad(/Failed to fetch|NetworkError|Load failed/i.test(String(e && e.message)) ? new Error('No se pudo conectar con el servidor. Revise su conexión a internet.') : e); });
+      .catch(function (e) {
+        if (!/Failed to fetch|NetworkError|Load failed/i.test(String(e && e.message))) { bad(e); return; }
+        if (!navigator.onLine) { bad(new Error('No hay conexión a internet. Revise su conexión e intente de nuevo.')); return; }
+        apiDiagnose(url).then(function (m) { bad(new Error(m)); });
+      });
   });
+}
+/* Si la conexión con Apps Script falla, averigua la causa para mostrar un mensaje útil (una vez por carga de página) */
+var _apiDiag = null;
+function apiDiagnose(url) {
+  if (_apiDiag) return _apiDiag;
+  _apiDiag = fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'page=ping', { redirect: 'follow' })
+    .then(function (r) { return r.text(); })
+    .then(function (t) {
+      if (String(t).trim() === 'ok') return 'El servidor de Apps Script responde, pero su versión publicada aún no tiene la conexión para esta página. En Apps Script pegue el Code.gs actualizado y vaya a Implementar → Gestionar implementaciones → Editar → Versión: «Nueva versión» → Implementar.';
+      return 'Apps Script respondió algo inesperado. Verifique que API_URL sea la URL que termina en /exec.';
+    })
+    .catch(function () { return 'No se pudo acceder al servidor de Apps Script. Verifique: 1) en Implementar → Gestionar implementaciones, «Quién tiene acceso» debe ser «Cualquier usuario»; 2) en Vercel, API_URL debe ser la URL que termina en /exec de esa implementación.'; });
+  return _apiDiag;
 }
 /* Caché de cliente (solo lecturas livianas) + deduplicación de llamadas simultáneas; se vacía al modificar datos */
 var APIC = { data: {}, inflight: {} };
