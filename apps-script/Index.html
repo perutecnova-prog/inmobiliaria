@@ -1108,6 +1108,41 @@ body.modal-open{overflow:hidden}
  .pub-h .ph-btn,.pub-h [data-act=theme],.pub-h .pmb{width:38px;height:38px;min-height:38px;padding:0;justify-content:center;flex-shrink:0}
 }
 @media(max-width:340px){.pub-h .logo .tx b,.pub-h .logo .tx.long b{font-size:13.5px}.pub-h [data-act=theme]{display:none}}
+/* Historia (video vertical) */
+.story{position:fixed;z-index:900;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;align-items:flex-start}
+.st-open{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;cursor:pointer;font:inherit}
+.st-ring{position:relative;width:78px;height:78px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#f59e0b,#ef4444,#ec4899,#8b5cf6,#f59e0b);box-shadow:0 12px 30px rgba(0,0,0,.35);animation:stpulse 2.4s ease-in-out infinite}
+.st-in{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;border:3px solid #fff;background:#0b1220}
+.st-in video,.st-in img{width:100%;height:100%;object-fit:cover;display:block}
+.st-play{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:#fff;color:#111827;display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.3)}.st-play svg{width:12px;height:12px;margin-left:2px}
+.st-tx{padding:4px 10px;border-radius:99px;background:rgba(10,15,25,.85);color:#fff;font-size:12px;font-weight:800;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.st-x{width:24px;height:24px;margin-left:-14px;border-radius:50%;border:0;background:rgba(10,15,25,.75);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:1}.st-x svg{width:12px;height:12px}
+@keyframes stpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+body.modal-open .story{display:none}
+.stv{position:fixed;inset:0;z-index:2200;background:rgba(0,0,0,.9);display:grid;place-items:center;animation:ovin .2s ease both}
+.stv-box{position:relative;height:min(92vh,92dvh,860px);aspect-ratio:9/16;max-width:100vw;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.stv-media,.stv-media video,.stv-media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.stv-media video{object-fit:cover}
+.stv-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:16px 14px 30px;background:linear-gradient(rgba(0,0,0,.6),transparent);color:#fff;pointer-events:none}
+.stv-top b{font-size:14px}.stv-top span{font-size:12.5px;opacity:.85;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stv-x{pointer-events:auto;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer}.stv-x svg{width:18px;height:18px}
+.stv-bar{position:absolute;left:14px;right:14px;top:8px;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}.stv-bar i{display:block;height:100%;width:0;background:#fff}
+.stv-snd{position:absolute;right:14px;top:62px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer}.stv-snd svg{width:18px;height:18px}.stv-snd.off{background:rgba(239,68,68,.75)}
+.stv-cta{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:8px;padding:40px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.stv-cta .btn{width:100%;min-height:46px;justify-content:center;border-radius:14px;font-weight:800}
+.stv-err{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:700}
+@media(max-width:560px){.stv-box{height:100dvh;height:100vh;border-radius:0}.story{left:12px}.st-ring{width:66px;height:66px}}
+@media(prefers-reduced-motion:reduce){.st-ring{animation:none}}
+.bk-prev.bk-st9{height:200px;background:#0b1220}.bk-prev.bk-st9 video,.bk-prev.bk-st9 img{max-height:200px;height:200px;width:auto;object-fit:contain}
+/* Sellos legales */
+.sellos{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.sello{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 8px;border-radius:99px;font-size:12px;font-weight:800;line-height:1.15}
+.sello svg{width:15px;height:15px;flex-shrink:0}.sello small{display:block;font-size:11px;font-weight:600;opacity:.8}
+.s-sun{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#78350f;box-shadow:inset 0 0 0 1px rgba(180,83,9,.25)}.s-sun svg{color:#b45309}
+.s-tit{background:#dcfce7;color:#14532d;box-shadow:inset 0 0 0 1px rgba(21,128,61,.25)}.s-tit svg{color:#15803d}
+.sellos.big{gap:12px;margin:0}.sellos.big .sello{flex:1 1 220px;padding:14px 16px;border-radius:16px;font-size:15px;gap:12px}
+.sellos.big .sello svg{width:30px;height:30px;padding:6px;border-radius:12px;background:rgba(255,255,255,.7)}
+.sello-help{margin-top:6px;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:12.5px;color:var(--muted)}.sello-help b{color:var(--text)}
+[data-theme=dark] .s-sun{background:rgba(245,158,11,.18);color:#fde68a}[data-theme=dark] .s-tit{background:rgba(34,197,94,.16);color:#bbf7d0}
 /* Precio al contado / en cuotas / a tratar y lotes vendidos */
 .pc .price .pq{display:block;margin-top:4px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0}.pc .price .pq b{color:var(--text);font-weight:800}
 .pc .price .neg{display:inline-flex;align-items:center;gap:5px;width:max-content;margin-top:6px;padding:3px 10px;border-radius:99px;background:rgba(37,99,235,.1);color:#1d4ed8;font-size:12px;font-weight:800;letter-spacing:0}.pc .price .neg svg{width:13px;height:13px}
@@ -1554,7 +1589,7 @@ var PUB_KEYS = ['PUB_COLOR_PRINCIPAL', 'PUB_COLOR_ACENTO', 'PUB_COLOR_FONDO', 'P
 var PUB_KEY_MAP = { PUB_COLOR_PRINCIPAL: 'principal', PUB_COLOR_ACENTO: 'acento', PUB_COLOR_FONDO: 'fondo', PUB_CAL_LIBRE: 'libre', PUB_CAL_RESERVADO: 'reservado' };
 var PUB_KEY_LBL = { PUB_COLOR_PRINCIPAL: ['Color principal', 'Portada, pie de página y logo'], PUB_COLOR_ACENTO: ['Color de acento', 'Botones, palabras resaltadas y números de los pasos'], PUB_COLOR_FONDO: ['Color de fondo', 'Fondo general de la página (modo claro)'], PUB_CAL_LIBRE: ['Calendario: fecha libre', 'Color de los días sin reservas'], PUB_CAL_RESERVADO: ['Calendario: fecha reservada', 'Color de los días reservados'] };
 var PUB_PRESETS = { PUB_COLOR_PRINCIPAL: ['#0f2a43', '#1e3a8a', '#14532d', '#3b0764', '#7f1d1d', '#1f2937', '#0f766e'], PUB_COLOR_ACENTO: ['#f5a524', '#22c55e', '#06b6d4', '#ec4899', '#ef4444', '#8b5cf6', '#3b82f6'], PUB_COLOR_FONDO: ['#f6f7f9', '#ffffff', '#fdf8f0', '#f0f7f4', '#f3f4fb', '#f5f5f4'], PUB_CAL_LIBRE: ['#16a34a', '#22c55e', '#0ea5e9', '#0d9488'], PUB_CAL_RESERVADO: ['#dc2626', '#f97316', '#be123c', '#64748b'] };
-var BANNER_KEYS = ['BANNER_LINEA1', 'BANNER_LINEA2', 'BANNER_LINEA3', 'BANNER_TEXTO', 'BANNER_FONDO_URL', 'BANNER_FONDOS', 'BANNER_TRANSICION', 'BANNER_INTERVALO', 'BANNER_VIDEO_URL', 'BANNER_PERSONA_URL', 'BANNER_PERSONA_ESTILO', 'BANNER_PERSONA_NOMBRE', 'BANNER_QR_TEXTO', 'BANNER_QR_URL'];
+var BANNER_KEYS = ['BANNER_LINEA1', 'BANNER_LINEA2', 'BANNER_LINEA3', 'BANNER_TEXTO', 'BANNER_FONDO_URL', 'HISTORIA_VIDEO_URL', 'HISTORIA_TEXTO', 'BANNER_FONDOS', 'BANNER_TRANSICION', 'BANNER_INTERVALO', 'BANNER_VIDEO_URL', 'BANNER_PERSONA_URL', 'BANNER_PERSONA_ESTILO', 'BANNER_PERSONA_NOMBRE', 'BANNER_QR_TEXTO', 'BANNER_QR_URL'];
 function bannerCard(m) {
   function inp(k, l, mx, ph) { return '<label class="f"><span class="lt">' + l + '</span><input name="' + k + '" value="' + esc(m[k] || '') + '" maxlength="' + mx + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></label>'; }
   function img(k, t, help, cls) { return '<div class="bk-box"><h4>' + t + '</h4><div class="bk-prev ' + (cls || '') + '" data-bp="' + k + '">' + (m[k] ? '<img src="' + esc(m[k]) + '" alt="">' : '<span class="small muted">Sin imagen</span>') + '</div><label class="f"><span class="lt">Enlace de la imagen (https)</span><input type="url" name="' + k + '" value="' + esc(m[k] || '') + '" maxlength="600" placeholder="https://… (Dropbox, Google Drive u otro)"></label><div class="small bk-st" data-bs="' + k + '"></div><div class="row"><button type="button" class="btn btn-sm btn-primary" data-bu="' + k + '">⬆ Subir imagen</button><button type="button" class="btn btn-sm" data-bx="' + k + '">Quitar</button><input type="file" accept="image/jpeg,image/png,image/webp" class="hide" data-bf="' + k + '"></div><span class="small muted">' + help + '</span></div>'; }
@@ -1563,7 +1598,9 @@ function bannerCard(m) {
       '<div class="bk-box bk-vid"><h4>Carrusel de imágenes de fondo</h4><span class="small muted">La <b>imagen de fondo</b> de arriba va primero; agregue aquí más imágenes (máx. 12). Con 2 o más imágenes el fondo pasa solo de una a otra con el efecto que elija.</span><input type="hidden" name="BANNER_FONDOS" value="' + esc(m.BANNER_FONDOS || '') + '"><div class="bk-gal" id="bk_gal"></div>' +
         '<div class="bk-gadd"><label class="f"><span class="lt">Agregar imagen por enlace (https)</span><input type="url" id="bk_gurl" maxlength="600" placeholder="https://… (Dropbox, Google Drive u otro)"></label><button type="button" class="btn btn-sm" id="bk_gadd">' + ico('plus') + ' Agregar</button><button type="button" class="btn btn-sm btn-primary" id="bk_gup">⬆ Subir imágenes</button><input type="file" accept="image/jpeg,image/png,image/webp" multiple class="hide" id="bk_gfile"></div><div class="small bk-st" id="bk_gst"></div>' +
         '<div class="grid"><label class="f"><span class="lt">Efecto de transición</span><select name="BANNER_TRANSICION">' + optsHtml([{ v: 'KENBURNS', l: 'Cinematográfico (zoom lento + fundido)' }, { v: 'FUNDIDO', l: 'Fundido suave' }, { v: 'DESLIZAR', l: 'Deslizar' }, { v: 'ZOOM', l: 'Zoom con desenfoque' }], m.BANNER_TRANSICION || 'KENBURNS') + '</select></label><label class="f"><span class="lt">Tiempo de cada imagen</span><select name="BANNER_INTERVALO">' + optsHtml([4, 5, 6, 7, 8, 10, 12, 15].map(function (x) { return { v: String(x), l: x + ' segundos' }; }), String(m.BANNER_INTERVALO || '6')) + '</select></label></div></div>' +
-      '<div class="bk-box bk-vid"><h4>Video de fondo (opcional)</h4><div class="bk-prev" data-bp="BANNER_VIDEO_URL"><span class="small muted">Sin video</span></div><label class="f"><span class="lt">Enlace del video (https)</span><input type="url" name="BANNER_VIDEO_URL" value="' + esc(m.BANNER_VIDEO_URL || '') + '" maxlength="600" placeholder="https://… (archivo MP4 de Dropbox o video de YouTube)"></label><div class="small bk-st" data-bs="BANNER_VIDEO_URL"></div><div class="row"><button type="button" class="btn btn-sm" data-bx="BANNER_VIDEO_URL">Quitar video</button></div><span class="small muted">Se reproduce sin sonido y en bucle detrás del título, en lugar de la imagen de fondo. <b>Dropbox</b>: suba un MP4 horizontal (ideal 10–30 s, 1920×1080, menos de 25 MB) y copie el enlace del archivo. <b>YouTube</b>: pegue el enlace del video. Google Drive no sirve para video. Mientras el video carga se muestra la imagen de fondo. Si hay video, se muestra el video en lugar del carrusel.</span></div></div>' +
+      '<div class="bk-box bk-vid"><h4>Video de fondo (opcional)</h4><div class="bk-prev" data-bp="BANNER_VIDEO_URL"><span class="small muted">Sin video</span></div><label class="f"><span class="lt">Enlace del video (https)</span><input type="url" name="BANNER_VIDEO_URL" value="' + esc(m.BANNER_VIDEO_URL || '') + '" maxlength="600" placeholder="https://… (archivo MP4 de Dropbox o video de YouTube)"></label><div class="small bk-st" data-bs="BANNER_VIDEO_URL"></div><div class="row"><button type="button" class="btn btn-sm" data-bx="BANNER_VIDEO_URL">Quitar video</button></div><span class="small muted">Se reproduce sin sonido y en bucle detrás del título, en lugar de la imagen de fondo. <b>Dropbox</b>: suba un MP4 horizontal (ideal 10–30 s, 1920×1080, menos de 25 MB) y copie el enlace del archivo. <b>YouTube</b>: pegue el enlace del video. Google Drive no sirve para video. Mientras el video carga se muestra la imagen de fondo. Si hay video, se muestra el video en lugar del carrusel.</span></div>' +
+      '<div class="bk-box bk-vid"><h4>Video vertical tipo «historia» (formato TikTok)</h4><span class="small muted">Aparece como una burbuja redonda en la esquina inferior izquierda de la página. Al tocarla, el video se abre en pantalla completa, vertical y con sonido, con un botón de WhatsApp.</span>' +
+        '<div class="bk-prev bk-st9" data-bp="HISTORIA_VIDEO_URL"><span class="small muted">Sin video</span></div><div class="grid"><label class="f"><span class="lt">Enlace del video (https)</span><input type="url" name="HISTORIA_VIDEO_URL" value="' + esc(m.HISTORIA_VIDEO_URL || '') + '" maxlength="600" placeholder="MP4 de Dropbox o YouTube Shorts"></label><label class="f"><span class="lt">Texto de la burbuja</span><input name="HISTORIA_TEXTO" value="' + esc(m.HISTORIA_TEXTO || 'Mira el terreno') + '" maxlength="40" placeholder="Mira el terreno"></label></div><div class="small bk-st" data-bs="HISTORIA_VIDEO_URL"></div><div class="row"><button type="button" class="btn btn-sm" data-bx="HISTORIA_VIDEO_URL">Quitar video</button></div><span class="small muted">Use un video vertical (9:16) de 15 a 60 s, MP4 de menos de 30 MB. Dropbox: copie el enlace del archivo. YouTube: pegue el enlace del Short. Vacío = no se muestra la burbuja.</span></div></div>' +
     '<div class="grid" style="margin-bottom:12px"><label class="f"><span class="lt">Estilo de la foto</span><select name="BANNER_PERSONA_ESTILO">' + optsHtml([{ v: 'MARCO', l: 'Con marco (cualquier foto)' }, { v: 'RECORTE', l: 'Recortada (personas sin fondo)' }], m.BANNER_PERSONA_ESTILO || 'MARCO') + '</select></label>' + inp('BANNER_PERSONA_NOMBRE', 'Nombre y cargo (opcional)', 60, 'Ana Torres · Asesora inmobiliaria') + '<label class="chk full"><input type="checkbox" id="bnr_cut" checked> Con «Recortada»: quitar el fondo automáticamente al subir la foto (fondo blanco, celeste, gris o de un solo color)</label></div>' +
     '<div class="grid">' + inp('BANNER_LINEA1', 'Título · línea 1', 40, 'ENCUENTRA TU') + inp('BANNER_LINEA2', 'Título · línea 2 (resaltada)', 40, 'TERRENO') + inp('BANNER_LINEA3', 'Título · línea 3', 40, 'IDEAL') + inp('BANNER_QR_TEXTO', 'Texto junto al QR', 40, 'ESCRÍBENOS AHORA') +
     '<label class="f full"><span class="lt">Texto bajo el título</span><textarea name="BANNER_TEXTO" maxlength="300">' + esc(m.BANNER_TEXTO || '') + '</textarea></label>' +
@@ -1686,11 +1723,11 @@ function bindBanner(box) {
     draw();
   })();
   // Verifica el video: YouTube (muestra la miniatura) o archivo directo (lo carga y muestra tamaño y duración)
-  function prevVid() {
-    var k = 'BANNER_VIDEO_URL', raw = f.elements[k].value.trim(), b = $('[data-bp="' + k + '"]', f), st = $('[data-bs="' + k + '"]', f);
+  function prevVid(k) {
+    k = k || 'BANNER_VIDEO_URL'; var raw = f.elements[k].value.trim(), b = $('[data-bp="' + k + '"]', f), st = $('[data-bs="' + k + '"]', f);
     function say(t, c) { st.innerHTML = t; st.style.color = c || ''; }
     function no(t) { bad[k] = t; b.innerHTML = '<span class="small muted">Sin vista previa</span>'; say('✗ ' + t, 'var(--danger)'); }
-    delete bad[k]; prevVid.t = (prevVid.t || 0) + 1; var tok = prevVid.t;
+    delete bad[k]; prevVid.t = (prevVid.t || 0) + 1; var tok = prevVid.t, vert = k === 'HISTORIA_VIDEO_URL';
     if (!raw) { b.innerHTML = '<span class="small muted">Sin video</span>'; say(''); return; }
     if (!/^https:\/\//i.test(raw)) return no('El enlace debe empezar con https://');
     if (/drive\.google\.com/i.test(raw)) return no('Google Drive no permite reproducir videos dentro de otra página. Use Dropbox (MP4) o YouTube.');
@@ -1703,13 +1740,13 @@ function bindBanner(box) {
     v.onloadeddata = function () {
       if (tok !== prevVid.t) return; b.innerHTML = ''; b.appendChild(v); try { v.play(); } catch (e) {}
       var w = v.videoWidth, h = v.videoHeight, d = Math.round(v.duration || 0), warn = [];
-      if (w && w < 1280) warn.push('<b>resolución baja</b>'); if (h > w) warn.push('<b>es vertical</b>: use un video horizontal'); if (d > 90) warn.push('<b>dura ' + d + ' s</b>: un video corto carga más rápido');
+      if (!vert && w && w < 1280) warn.push('<b>resolución baja</b>'); if (!vert && h > w) warn.push('<b>es vertical</b>: use un video horizontal'); if (vert && w > h) warn.push('<b>es horizontal</b>: para la historia use un video vertical (9:16)'); if (d > 90) warn.push('<b>dura ' + d + ' s</b>: un video corto carga más rápido');
       say('✓ Video válido · ' + w + '×' + h + ' px' + (d ? ' · ' + d + ' s' : '') + (/dropbox/i.test(u) ? ' · Dropbox' : '') + (warn.length ? ' · ' + warn.join(' · ') : ''), warn.length ? 'var(--warn)' : 'var(--ok)');
     };
     v.onerror = function () { if (tok !== prevVid.t) return; no('No se pudo cargar el video. Verifique que el archivo sea público (Dropbox: «Cualquier persona con el enlace») y que sea MP4 (H.264) o WEBM.'); };
     v.src = u;
   }
-  (function () { var tm, k = 'BANNER_VIDEO_URL'; f.elements[k].addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(prevVid, 400); }); $('[data-bx="' + k + '"]', f).onclick = function () { f.elements[k].value = ''; prevVid(); }; if (f.elements[k].value.trim()) prevVid(); })();
+  ['BANNER_VIDEO_URL', 'HISTORIA_VIDEO_URL'].forEach(function (k) { var tm; f.elements[k].addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { prevVid(k); }, 400); }); $('[data-bx="' + k + '"]', f).onclick = function () { f.elements[k].value = ''; prevVid(k); }; if (f.elements[k].value.trim()) prevVid(k); });
   if (f.elements.BANNER_PERSONA_ESTILO) f.elements.BANNER_PERSONA_ESTILO.addEventListener('change', function () { $('[data-bp=BANNER_PERSONA_URL]', f).classList.toggle('bk-per', true); });
   ['BANNER_FONDO_URL', 'BANNER_PERSONA_URL'].forEach(function (k) {
     var tm; f.elements[k].addEventListener('input', function () { clearTimeout(tm); tm = setTimeout(function () { prev(k); }, 350); });
@@ -1728,7 +1765,7 @@ function bindBanner(box) {
     };
   });
   ['BANNER_FONDO_URL', 'BANNER_PERSONA_URL'].forEach(function (k) { if (f.elements[k].value.trim()) prev(k); });
-  f.onsubmit = async function (e) { e.preventDefault(); var bk = Object.keys(bad)[0]; if (bk) { toast((({ BANNER_FONDO_URL: 'Imagen de fondo: ', BANNER_VIDEO_URL: 'Video de fondo: ', BANNER_FONDOS: 'Carrusel: ' })[bk] || 'Foto del asesor: ') + bad[bk], 'err'); return; } var v = {}; BANNER_KEYS.forEach(function (k) { v[k] = f.elements[k].value.trim(); }); v.BANNER_FONDO_URL = normImgUrl(v.BANNER_FONDO_URL); v.BANNER_PERSONA_URL = normImgUrl(v.BANNER_PERSONA_URL); v.BANNER_VIDEO_URL = normVidUrl(v.BANNER_VIDEO_URL); try { await api('configSave', { values: v }); await refreshBrand(); toast('Banner guardado', 'ok'); } catch (er) { fail(er); } };
+  f.onsubmit = async function (e) { e.preventDefault(); var bk = Object.keys(bad)[0]; if (bk) { toast((({ BANNER_FONDO_URL: 'Imagen de fondo: ', BANNER_VIDEO_URL: 'Video de fondo: ', HISTORIA_VIDEO_URL: 'Video vertical: ', BANNER_FONDOS: 'Carrusel: ' })[bk] || 'Foto del asesor: ') + bad[bk], 'err'); return; } var v = {}; BANNER_KEYS.forEach(function (k) { v[k] = f.elements[k].value.trim(); }); v.BANNER_FONDO_URL = normImgUrl(v.BANNER_FONDO_URL); v.BANNER_PERSONA_URL = normImgUrl(v.BANNER_PERSONA_URL); v.BANNER_VIDEO_URL = normVidUrl(v.BANNER_VIDEO_URL); v.HISTORIA_VIDEO_URL = normVidUrl(v.HISTORIA_VIDEO_URL); try { await api('configSave', { values: v }); await refreshBrand(); toast('Banner guardado', 'ok'); } catch (er) { fail(er); } };
 }
 var CAL_KEYS = ['CALENDARIO_PUBLICO', 'CALENDARIO_SOLICITUDES', 'CALENDARIO_TITULO', 'CALENDARIO_TEXTO', 'CALENDARIO_HORA_INICIO', 'CALENDARIO_HORA_FIN', 'CALENDARIO_DURACION', 'CALENDARIO_DIAS'];
 function pubPrevHtml(c) {
@@ -2083,6 +2120,42 @@ function bannerVideo() {
   }
   setBtn();
 }
+/* ===== Video vertical tipo «historia»: burbuja flotante + reproductor vertical a pantalla completa ===== */
+function storyBubble() {
+  var old = $('#story'); if (old) old.remove();
+  var h = ((S.cfg && S.cfg.banner) || {}).historia; if (!h || (!h.src && !h.yt)) return;
+  try { if (sessionStorage.getItem('story_x') === '1') return; } catch (e) {}
+  var b = document.createElement('div'); b.id = 'story'; b.className = 'story'; b.setAttribute('data-noico', '');
+  var thumb = h.yt ? '<img src="https://i.ytimg.com/vi/' + esc(h.yt) + '/hqdefault.jpg" alt="">' : '<video src="' + esc(h.src) + '#t=0.5" muted playsinline loop autoplay preload="metadata" aria-hidden="true"></video>';
+  b.innerHTML = '<button type="button" class="st-open" data-act="story" aria-label="Ver video: ' + esc(h.texto) + '"><span class="st-ring"><span class="st-in">' + thumb + '</span><span class="st-play">' + ico('play') + '</span></span><span class="st-tx">' + esc(h.texto) + '</span></button><button type="button" class="st-x" aria-label="Ocultar video">' + ico('x') + '</button>';
+  document.body.appendChild(b);
+  $('.st-x', b).onclick = function () { b.remove(); try { sessionStorage.setItem('story_x', '1'); } catch (e) {} };
+  var v = $('video', b); if (v) { v.muted = true; var pr = v.play && v.play(); if (pr && pr.catch) pr.catch(function () {}); v.addEventListener('error', function () { b.remove(); }); }
+}
+ACT.story = function () {
+  var h = ((S.cfg && S.cfg.banner) || {}).historia, bn = (S.cfg && S.cfg.banner) || {}; if (!h) return;
+  var ov = document.createElement('div'); ov.className = 'stv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', h.texto);
+  var media = h.yt ? '<iframe src="https://www.youtube-nocookie.com/embed/' + esc(h.yt) + '?autoplay=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=' + esc(h.yt) + '" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="' + esc(h.texto) + '"></iframe>'
+    : '<video src="' + esc(h.src) + '" playsinline autoplay loop preload="auto"></video><div class="stv-bar"><i></i></div><button type="button" class="stv-snd" aria-label="Activar sonido">' + ico('headphones') + '</button>';
+  var wa = bn.wa && bn.qr ? '<a class="btn btn-wa" href="' + esc(bn.qr) + '" target="_blank" rel="noopener" data-keep>' + ico('chat') + ' Escríbenos por WhatsApp</a>' : '';
+  ov.innerHTML = '<div class="stv-box" data-noico><div class="stv-media">' + media + '</div><div class="stv-top"><b>' + esc((S.cfg && S.cfg.empresa) || '') + '</b><span>' + esc(h.texto) + '</span><button type="button" class="stv-x" aria-label="Cerrar video">' + ico('x') + '</button></div><div class="stv-cta">' + wa + '<button type="button" class="btn btn-primary" data-act="stvproj">' + ico('map') + ' Ver proyectos</button></div></div>';
+  document.body.appendChild(ov); document.body.classList.add('modal-open');
+  function close() { document.removeEventListener('keydown', key); var vv = $('video', ov); if (vv) vv.pause(); ov.remove(); if (!document.querySelector('.ov,.pfs')) document.body.classList.remove('modal-open'); }
+  function key(e) { if (e.key === 'Escape') close(); }
+  document.addEventListener('keydown', key); $('.stv-x', ov).onclick = close; ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+  ov.close = close;
+  var v = $('video', ov);
+  if (v) {
+    var bar = $('.stv-bar i', ov), snd = $('.stv-snd', ov);
+    function sync() { snd.classList.toggle('off', v.muted); snd.setAttribute('aria-label', v.muted ? 'Activar sonido' : 'Silenciar'); }
+    v.muted = false; var pr = v.play(); if (pr && pr.catch) pr.catch(function () { v.muted = true; v.play(); sync(); }); // si el navegador no deja sonar, empieza en silencio
+    v.addEventListener('timeupdate', function () { if (v.duration) bar.style.width = (v.currentTime / v.duration * 100) + '%'; });
+    v.addEventListener('click', function () { if (v.paused) v.play(); else v.pause(); });
+    v.addEventListener('error', function () { $('.stv-media', ov).innerHTML = '<div class="stv-err">No se pudo cargar el video.</div>'; });
+    snd.onclick = function (e) { e.stopPropagation(); v.muted = !v.muted; if (!v.muted && v.paused) v.play(); sync(); }; sync();
+  }
+};
+ACT.stvproj = function () { var o = $('.stv'); if (o && o.close) o.close(); var t = document.getElementById('pfeat'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 function bannerHtml(calOn) {
   var c = S.cfg || {}, bn = c.banner || {}, e = c.emp || {}, soc = [['fb', 'facebook'], ['ig', 'instagram'], ['tt', 'tiktok'], ['yt', 'youtube']].filter(function (x) { return e[x[0]]; });
   var qt = String(bn.qrTexto || 'ESCRÍBENOS AHORA').trim().split(/\s+/), qLast = qt.length > 1 ? qt.pop() : '', web = (location.hostname && !/script\.google|googleusercontent/.test(location.hostname)) ? location.hostname : '';
@@ -2098,7 +2171,7 @@ function bannerHtml(calOn) {
     (function () { // personas a la derecha (recortadas o con marco), con brillo e insignias de confianza
       var nm = bn.pnombre ? esc(bn.pnombre) : '', fr = bn.estilo !== 'RECORTE';
       if (!bn.persona) return '<div class="bnr-per nop"></div>';
-      var chips = '<span class="bnr-chip c1"><i>' + ico('pin') + '</i>Ubicación verificable</span><span class="bnr-chip c2"><i>' + ico('file-check') + '</i>Documentos en regla</span><button type="button" class="bnr-point" data-act="pnav" data-t="pfeat" aria-label="Ver nuestros proyectos"><span class="bp-ar">' + ico('arrow-left') + '</span><span><small>¡Mira aquí!</small>Nuestros proyectos</span></button>';
+      var sl = bn.sellos || {}, chips = '<span class="bnr-chip c1"><i>' + ico(sl.sunarp ? 'shield' : 'pin') + '</i>' + (sl.sunarp ? 'Registrado en SUNARP' : 'Ubicación verificable') + '</span><span class="bnr-chip c2"><i>' + ico('file-check') + '</i>' + (sl.indep ? 'Título independizado' : 'Documentos en regla') + '</span><button type="button" class="bnr-point" data-act="pnav" data-t="pfeat" aria-label="Ver nuestros proyectos"><span class="bp-ar">' + ico('arrow-left') + '</span><span><small>¡Mira aquí!</small>Nuestros proyectos</span></button>';
       return '<div class="bnr-per ' + (fr ? 'frame' : 'cut') + '"><span class="bnr-glow"></span>' + (fr ? '<figure class="bnr-fr"><img src="' + esc(bn.persona) + '" alt="' + (nm || 'Asesores inmobiliarios') + '">' + (nm ? '<figcaption>' + nm + '</figcaption>' : '') + '</figure>'
         : '<img class="bnr-cut" src="' + esc(bn.persona) + '" alt="' + (nm || 'Asesores inmobiliarios') + '">' + (nm ? '<span class="bnr-tag">' + nm + '</span>' : '')) + chips + '</div>';
     })() +
@@ -2154,7 +2227,7 @@ async function renderPublic() {
     '<div><span class="ti">🧭</span><div><b>Ubicación verificable</b><small>Mapa GPS</small></div></div>' +
     '<div><span class="ti">📄</span><div><b>Documentos a la vista</b><small>Planos y archivos</small></div></div>' +
     '<div><span class="ti">🧾</span><div><b>Pagos con respaldo</b><small>Voucher validado</small></div></div>' +
-    '<div><span class="ti">🛡️</span><div><b>Contrato registrado</b><small>Paso a paso</small></div></div></div></section>' +
+    (((S.cfg.banner || {}).sellos || {}).sunarp ? '<div><span class="ti">🛡️</span><div><b>Registrado en SUNARP</b><small>' + ((((S.cfg.banner || {}).sellos || {}).indep) ? 'Título independizado' : 'Inscrito en registros públicos') + '</small></div></div>' : '<div><span class="ti">🛡️</span><div><b>Contrato registrado</b><small>Paso a paso</small></div></div>') + '</div></section>' +
     '<section class="how" id="phow"><div class="how-in"><div class="sec-h" style="margin:0 0 22px"><div><span class="eyebrow dark">Cómo comprar</span><h2>Tu terreno en 4 pasos</h2><p class="muted">Toca un paso para ir directo a esa parte de la página.</p></div></div><div class="steps">' +
     STEPS.map(function (x) { return '<button type="button" class="st st-l" data-act="pnav" data-t="' + x[3] + '"><span class="n">' + x[0] + '</span><b>' + x[1] + '</b><p>' + x[2] + '</p><span class="st-go">' + x[4] + ' →</span></button>'; }).join('') + '</div></div></section>' +
     '<div class="wrap"><section id="pfeat"></section>' +
@@ -2174,7 +2247,7 @@ async function renderPublic() {
   $('#hgo').onclick = function () { var q = $('#hq').value.trim().toLowerCase(), pr = (PUB.proyectos || []).filter(function (x) { return !q || (x.nombre + ' ' + (x.distrito || '') + ' ' + (x.provincia || '')).toLowerCase().indexOf(q) >= 0; })[0]; if (pr) { ACT.proj({ dataset: { id: pr.id } }); return; } toast('No encontramos proyectos con «' + q + '». Mira todos nuestros proyectos.'); var t = document.getElementById('pfeat'); if (t) t.scrollIntoView({ behavior: 'smooth' }); return; PUB.f.q = $('#hq').value.trim(); if ($('#fq')) $('#fq').value = PUB.f.q; loadLots(true); $('#pcat').scrollIntoView({ behavior: 'smooth' }); };
   $('#hq').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#hgo').click(); });
   $('#pmore').onclick = function () { PUB.page++; loadLots(false); };
-  drawPubCal(); pubSpy(); drawBannerQr(); checkBannerImgs(); bannerVideo(); bannerSlider();
+  drawPubCal(); pubSpy(); drawBannerQr(); checkBannerImgs(); bannerVideo(); bannerSlider(); storyBubble();
   await loadLots(true);
 }
 /* Menú móvil y resaltado de la sección visible (el visitante siempre sabe dónde está) */
@@ -2310,10 +2383,16 @@ function lotPlanSvg(l, ratio) {
 }
 function lotPlanTag(cls) { return '<span class="lp-tag' + (cls ? ' ' + cls : '') + '">' + ico('map') + ' Ubicación en el plano</span>'; }
 function cnClass(n) { return n === 1 ? 'one' : n === 2 ? 'two' : ''; }
+/* Sellos legales (publicidad de confianza): Registrado en SUNARP y Título independizado */
+function sellosHtml(o, big) {
+  if (!o || (!o.sunarp && !o.indep)) return '';
+  return '<div class="sellos' + (big ? ' big' : '') + '" data-noico>' + (o.sunarp ? '<span class="sello s-sun">' + ico('shield') + '<span><b>Registrado en SUNARP</b>' + (big && o.partida ? '<small>Partida N° ' + esc(o.partida) + '</small>' : '') + '</span></span>' : '') +
+    (o.indep ? '<span class="sello s-tit">' + ico('file-check') + '<span><b>Título independizado</b>' + (big ? '<small>Cada lote con su propia partida</small>' : '') + '</span></span>' : '') + '</div>';
+}
 function pubProjCard(p, wide) {
   var loc = [p.distrito, p.provincia, p.departamento].filter(Boolean).join(', ');
   var ov = '<span class="badge b-ok">' + p.disponibles + (Number(p.disponibles) === 1 ? ' disponible' : ' disponibles') + '</span>' + (p.destacado ? '<span class="pc-star">⭐ Destacado</span>' : '');
-  return '<div class="pc' + (wide ? ' wide' : '') + (p.plano ? ' has-plan' : '') + '">' + (p.plano ? '<div class="img pc-plan" data-pplan="' + esc(p.id) + '"><div class="pcp-in"><div class="sk" style="position:absolute;inset:0;margin:0;border-radius:0"></div></div>' + ov + '<button type="button" class="pcp-full" data-act="planfs" data-id="' + esc(p.id) + '">' + ico('maximize') + ' Ver plano completo</button><span class="pcp-hint">' + ico('map') + ' Toca un lote para ver su ficha</span></div>' : carHtml(p.media, 'proj', p.id, ov)) + '<div class="bd"><div class="t">' + esc(p.nombre) + '</div><div class="meta"><span class="mi">📍 ' + esc(loc || 'Ubicación por confirmar') + '</span></div>' + evChips(p.media, p.lat, p.lng) + (wide && p.descripcion ? '<p class="pc-d">' + esc(p.descripcion.length > 220 ? p.descripcion.slice(0, 217) + '…' : p.descripcion) + '</p>' : '') + (p.desde ? '<div class="price"><small>Lotes desde</small>' + moneyR(p.desde, p.moneda) + (p.desdeM2 ? '<span class="pm2">' + ico('tag') + ' Solo <b>' + moneyR(p.desdeM2, p.moneda) + '</b> por m²</span>' : '') + '</div>' : '') + '<div class="row"><button class="btn btn-sm btn-primary" data-act="proj" data-id="' + esc(p.id) + '">Ver proyecto →</button>' + waBtn(p.contacto, 'CONTACTAR', '💬 WhatsApp', { proj: p.id }) + '</div></div></div>';
+  return '<div class="pc' + (wide ? ' wide' : '') + (p.plano ? ' has-plan' : '') + '">' + (p.plano ? '<div class="img pc-plan" data-pplan="' + esc(p.id) + '"><div class="pcp-in"><div class="sk" style="position:absolute;inset:0;margin:0;border-radius:0"></div></div>' + ov + '<button type="button" class="pcp-full" data-act="planfs" data-id="' + esc(p.id) + '">' + ico('maximize') + ' Ver plano completo</button><span class="pcp-hint">' + ico('map') + ' Toca un lote para ver su ficha</span></div>' : carHtml(p.media, 'proj', p.id, ov)) + '<div class="bd"><div class="t">' + esc(p.nombre) + '</div><div class="meta"><span class="mi">📍 ' + esc(loc || 'Ubicación por confirmar') + '</span></div>' + sellosHtml(p) + evChips(p.media, p.lat, p.lng) + (wide && p.descripcion ? '<p class="pc-d">' + esc(p.descripcion.length > 220 ? p.descripcion.slice(0, 217) + '…' : p.descripcion) + '</p>' : '') + (p.desde ? '<div class="price"><small>Lotes desde</small>' + moneyR(p.desde, p.moneda) + (p.desdeM2 ? '<span class="pm2">' + ico('tag') + ' Solo <b>' + moneyR(p.desdeM2, p.moneda) + '</b> por m²</span>' : '') + '</div>' : '') + '<div class="row"><button class="btn btn-sm btn-primary" data-act="proj" data-id="' + esc(p.id) + '">Ver proyecto →</button>' + waBtn(p.contacto, 'CONTACTAR', '💬 WhatsApp', { proj: p.id }) + '</div></div></div>';
 }
 function drawFeatured() {
   var all = PUB.proyectos.slice(), fe = all.filter(function (p) { return p.destacado; }), rest = all.filter(function (p) { return !p.destacado; });
@@ -2352,7 +2431,7 @@ function lotCard(l) {
   var ov = '<span class="badge b-' + (BADGE[l.estado] || 'muted') + '">' + esc(l.estado) + '</span>', lp = !carImgs(l.media).length && lotPlanSvg(l, 1.6);
   var sold = l.estado === 'VENDIDO' || l.estado === 'BLOQUEADO';
   if (sold) ov += '<span class="sold-rb">' + (l.estado === 'VENDIDO' ? 'VENDIDO' : 'NO DISPONIBLE') + '</span>';
-  return '<div class="pc' + (sold ? ' sold' : '') + '">' + (lp ? '<div class="img lplan" data-act="lot" data-id="' + esc(l.id) + '">' + lp + ov + lotPlanTag() + '</div>' : carHtml(l.media, 'lot', l.id, ov)) + '<div class="bd"><div class="t">' + esc(l.proyecto) + ' · ' + esc(l.codigo) + '</div><div class="meta"><span class="mi">' + ico('area') + fmtN(l.area, 2) + ' m²</span><span class="mi">' + ico('tag') + esc(l.codigo) + '</span></div>' + evChips(l.media, l.lat, l.lng) + (sold ? '<div class="sold-note">' + ico('lock') + (l.estado === 'VENDIDO' ? ' Este lote ya fue vendido' : ' Este lote no está disponible') + '</div>' : lotPriceHtml(l)) + '<div class="row"><button class="btn btn-sm ' + (sold ? '' : 'btn-primary') + '" data-act="lot" data-id="' + esc(l.id) + '">Ver ficha →</button>' + (sold ? '' : waBtn(l.contacto, 'DISPONIBILIDAD', '❓ Disponibilidad', { lot: l.id, proj: l.idProyecto })) + '</div></div></div>';
+  return '<div class="pc' + (sold ? ' sold' : '') + '">' + (lp ? '<div class="img lplan" data-act="lot" data-id="' + esc(l.id) + '">' + lp + ov + lotPlanTag() + '</div>' : carHtml(l.media, 'lot', l.id, ov)) + '<div class="bd"><div class="t">' + esc(l.proyecto) + ' · ' + esc(l.codigo) + '</div><div class="meta"><span class="mi">' + ico('area') + fmtN(l.area, 2) + ' m²</span><span class="mi">' + ico('tag') + esc(l.codigo) + '</span></div>' + sellosHtml(l) + evChips(l.media, l.lat, l.lng) + (sold ? '<div class="sold-note">' + ico('lock') + (l.estado === 'VENDIDO' ? ' Este lote ya fue vendido' : ' Este lote no está disponible') + '</div>' : lotPriceHtml(l)) + '<div class="row"><button class="btn btn-sm ' + (sold ? '' : 'btn-primary') + '" data-act="lot" data-id="' + esc(l.id) + '">Ver ficha →</button>' + (sold ? '' : waBtn(l.contacto, 'DISPONIBILIDAD', '❓ Disponibilidad', { lot: l.id, proj: l.idProyecto })) + '</div></div></div>';
 }
 function drawLots() {
   var fil = Object.keys(PUB.f).some(function (k) { return PUB.f[k]; }), pr = $('#pres');
@@ -2591,7 +2670,7 @@ ACT.lot = function (el) {
   var alertH = sold ? '<div class="pd-alert">' + ico('lock') + '<div><b>' + (l.estado === 'VENDIDO' ? 'Este lote ya fue vendido' : 'Este lote no está disponible') + '</b><span>No se puede separar ni comprar. Mira los lotes que aún están disponibles en este proyecto.</span></div><button type="button" class="btn btn-primary" data-act="pdavail" data-proj="' + esc(l.idProyecto) + '">Ver lotes disponibles</button></div>'
     : (l.estado === 'SEPARADO' ? '<div class="pd-alert warn">' + ico('clock') + '<div><b>Este lote está separado</b><span>Otro cliente lo reservó. Si la separación vence, puede volver a estar disponible: escríbenos y te avisamos.</span></div></div>' : '');
   var html = pdGallery(l.media, cap, l) + '<div class="pd-grid"><div class="pd-main">' +
-    alertH + '<div class="pd-stats">' + pdStat('area', 'Área total', fmtN(l.area, 2) + ' m²') + (l.manzana ? pdStat('grid', 'Manzana', esc(l.manzana)) : '') + pdStat('tag', 'Lote N°', esc(l.numero || l.codigo)) + (ppm && !sold ? pdStat('dollar', 'Precio por m²', money(ppm, l.moneda)) : '') + '</div>' +
+    alertH + (l.sunarp || l.indep ? sellosHtml(l, true) : '') + '<div class="pd-stats">' + pdStat('area', 'Área total', fmtN(l.area, 2) + ' m²') + (l.manzana ? pdStat('grid', 'Manzana', esc(l.manzana)) : '') + pdStat('tag', 'Lote N°', esc(l.numero || l.codigo)) + (ppm && !sold ? pdStat('dollar', 'Precio por m²', money(ppm, l.moneda)) : '') + '</div>' +
     (l.descripcion ? '<div class="pd-sec"><h4>' + ico('home') + ' Sobre este lote</h4><p>' + esc(l.descripcion) + '</p></div>' : '') +
     (evid(l.media, l.lat, l.lng).length ? '<div class="pd-sec">' + evPanel(l.media, l.lat, l.lng) + '</div>' : '') + pdTrust() + pdDocs(l.media) +
     '</div><aside class="pd-side"><div class="pd-card' + (sold ? ' sold' : '') + '"><div class="pd-price">' + (sold ? '<small>Estado</small><b>' + (l.estado === 'VENDIDO' ? 'VENDIDO' : 'NO DISPONIBLE') + '</b><span>' + fmtN(l.area, 2) + ' m²</span>' :
@@ -2612,6 +2691,7 @@ ACT.proj = async function (el) {
   var top = pdGallery(p.media, cap, null, true); // foto del proyecto arriba (sin pantalla completa)
   var planSec = p.plano ? '<div class="pd-sec"><h4>' + ico('map') + ' Plano de lotes</h4><div class="pd-hero pd-planhero" data-pplan="' + esc(p.id) + '"><div class="pcp-in"><div class="sk" style="position:absolute;inset:0;margin:0;border-radius:0"></div></div><span class="pcp-hint">' + ico('map') + ' Toca un lote para ver su ficha</span><button type="button" class="pcp-full pd-fs" data-act="planfs" data-id="' + esc(p.id) + '">' + ico('maximize') + ' Pantalla completa</button></div></div>' : '';
   var html = top + '<div class="pd-grid"><div class="pd-main">' +
+    (p.sunarp || p.indep ? '<div class="pd-sec">' + sellosHtml(p, true) + '</div>' : '') +
     '<div class="pd-stats">' + pdStat('grid', 'Disponibles', nd + (nd === 1 ? ' lote' : ' lotes')) + (p.desde ? pdStat('dollar', 'Lotes desde', moneyR(p.desde, p.moneda)) : '') + (p.desdeM2 ? pdStat('tag', 'Desde por m²', moneyR(p.desdeM2, p.moneda)) : '') + (p.distrito ? pdStat('pin', 'Distrito', esc(p.distrito)) : '') + (!p.desdeM2 && nf ? pdStat('camera', 'Fotos reales', nf + (nf === 1 ? ' foto' : ' fotos')) : '') + '</div>' +
     (p.descripcion ? '<div class="pd-sec"><h4>' + ico('home') + ' Sobre el proyecto</h4><p>' + esc(p.descripcion) + '</p></div>' : '') +
     (evid(p.media, p.lat, p.lng).length ? '<div class="pd-sec">' + evPanel(p.media, p.lat, p.lng) + '</div>' : '') + pdTrust() + pdDocs(p.media) +
@@ -2647,6 +2727,7 @@ function navHtml(m, role, item) {
 }
 var BOTTOM = { ADMIN: ['dashboard', 'pagos', 'ventas', 'control'], VENDEDOR: ['dashboard', 'registro', 'voucher', 'ventas'] };
 function enterApp() {
+  var stb = document.getElementById('story'); if (stb) stb.remove();
   document.body.className = ''; S.mustChange = S.user.DEBE_CAMBIAR_CLAVE === 'SI'; S.sellers = null; S.banks = null; S.route = 'dashboard';
   var m = MENU[S.user.ROL], bn = BOTTOM[S.user.ROL];
   function item(x) { return '<button class="nav-i" data-act="nav" data-r="' + x[0] + '"><span class="ic">' + x[1] + '</span><span class="tx">' + esc(x[2]) + '</span></button>'; }
@@ -3537,7 +3618,7 @@ ACT.newproj = function () { projectForm(null); };
 async function projectForm(r) {
   var so = await sellersOpts();
   formModal({
-    title: r ? 'Editar proyecto' : 'Nuevo proyecto', values: r || {}, fields: [{ k: 'NOMBRE', l: 'Nombre', req: 1, full: 1 }, { k: 'DESCRIPCION', l: 'Descripción', type: 'textarea', max: 3000, full: 1 }, { k: 'DIRECCION', l: 'Dirección', full: 1 }, { k: 'DEPARTAMENTO', l: 'Departamento' }, { k: 'PROVINCIA', l: 'Provincia' }, { k: 'DISTRITO', l: 'Distrito' }, { type: 'geo' }, { k: 'ID_VENDEDOR_ASIGNADO', l: 'Vendedor responsable', type: 'select', opts: so }, { k: 'DESTACADO', l: 'Proyecto destacado en la página pública', type: 'checkbox' }],
+    title: r ? 'Editar proyecto' : 'Nuevo proyecto', values: r || {}, fields: [{ k: 'NOMBRE', l: 'Nombre', req: 1, full: 1 }, { k: 'DESCRIPCION', l: 'Descripción', type: 'textarea', max: 3000, full: 1 }, { k: 'DIRECCION', l: 'Dirección', full: 1 }, { k: 'DEPARTAMENTO', l: 'Departamento' }, { k: 'PROVINCIA', l: 'Provincia' }, { k: 'DISTRITO', l: 'Distrito' }, { type: 'geo' }, { k: 'ID_VENDEDOR_ASIGNADO', l: 'Vendedor responsable', type: 'select', opts: so }, { k: 'DESTACADO', l: 'Proyecto destacado en la página pública', type: 'checkbox' }, { type: 'html', html: '<div class="sello-help"><b>Sellos legales</b> (se muestran al público como garantía; marque solo lo que esté vigente)</div>' }, { k: 'SUNARP', l: 'Registrado en SUNARP', type: 'checkbox' }, { k: 'TITULO_INDEPENDIZADO', l: 'Título independizado (cada lote con su propia partida)', type: 'checkbox' }, { k: 'PARTIDA_REGISTRAL', l: 'N° de partida registral (opcional)', ph: 'Ej. 12345678', help: 'Se muestra junto al sello de SUNARP' }],
     onSubmit: async function (v) { if (r) v.ID_PROYECTO = r.ID_PROYECTO; await api('projectSave', v); toast('Proyecto guardado', 'ok'); if (CUR) CUR.reload(); }
   });
 }
