@@ -1367,6 +1367,9 @@ body.modal-open .story{display:none}
  .bnr-sun{height:22px;padding:2px 6px;gap:3px;border-radius:7px}.bnr-sun img{height:16px}.bnr-sun small{font-size:7px}
  .bnr-tit i{width:14px;height:14px;border-radius:4px}.bnr-tit i svg{width:9px;height:9px}.bnr-tit b{font-size:9px}
 }
+/* Etiqueta «Precio negociable» en la vista pública: discreta y pequeña */
+.pc .price .neg{gap:4px;margin-top:5px;padding:2px 8px;font-size:10.5px;font-weight:700;letter-spacing:.01em}.pc .price .neg svg{width:11px;height:11px}
+.pd-price em.pd-neg{gap:4px;margin-top:6px;padding:2px 9px;font-size:11px;font-weight:700}.pd-price em.pd-neg svg{width:11px;height:11px}
 </style>
 </head>
 <body>
@@ -2567,7 +2570,7 @@ function lotPriceHtml(l) {
   var q = l.precioCuotas && l.precioCuotas > 0;
   return '<div class="price"><small>' + (q ? 'Al contado' : 'Precio') + '</small>' + money(l.precio, l.moneda) +
     (q ? '<span class="pq">En cuotas: <b>' + money(l.precioCuotas, l.moneda) + '</b></span>' : '') +
-    (l.negociable ? '<span class="neg">' + ico('chat') + ' Precio a tratar</span>' : '') + '</div>';
+    (l.negociable ? '<span class="neg">' + ico('chat') + ' Precio negociable</span>' : '') + '</div>';
 }
 function lotCard(l) {
   var ov = '<span class="badge b-' + (BADGE[l.estado] || 'muted') + '">' + esc(l.estado) + '</span>', lp = !carImgs(l.media).length && lotPlanSvg(l, 1.6);
@@ -2816,7 +2819,7 @@ ACT.lot = function (el) {
     (l.descripcion ? '<div class="pd-sec"><h4>' + ico('home') + ' Sobre este lote</h4><p>' + esc(l.descripcion) + '</p></div>' : '') +
     (evid(l.media, l.lat, l.lng).length ? '<div class="pd-sec">' + evPanel(l.media, l.lat, l.lng) + '</div>' : '') + pdTrust() + pdDocs(l.media) +
     '</div><aside class="pd-side"><div class="pd-card' + (sold ? ' sold' : '') + '"><div class="pd-price">' + (sold ? '<small>Estado</small><b>' + (l.estado === 'VENDIDO' ? 'VENDIDO' : 'NO DISPONIBLE') + '</b><span>' + fmtN(l.area, 2) + ' m²</span>' :
-      '<small>' + (q ? 'Precio al contado' : 'Precio total') + '</small><b>' + money(l.precio, l.moneda) + '</b>' + (q ? '<em class="pd-m2 pd-q">En cuotas: ' + money(l.precioCuotas, l.moneda) + '</em>' : '') + (l.negociable ? '<em class="pd-neg">' + ico('chat') + ' Precio a tratar</em>' : '') + (ppm ? '<span>' + money(ppm, l.moneda) + ' por m² al contado · ' + fmtN(l.area, 2) + ' m²</span>' : '')) + '</div>' +
+      '<small>' + (q ? 'Precio al contado' : 'Precio total') + '</small><b>' + money(l.precio, l.moneda) + '</b>' + (q ? '<em class="pd-m2 pd-q">En cuotas: ' + money(l.precioCuotas, l.moneda) + '</em>' : '') + (l.negociable ? '<em class="pd-neg">' + ico('chat') + ' Precio negociable</em>' : '') + (ppm ? '<span>' + money(ppm, l.moneda) + ' por m² al contado · ' + fmtN(l.area, 2) + ' m²</span>' : '')) + '</div>' +
     (sold ? '<div class="pd-cta"><button type="button" class="btn btn-primary" data-act="pdavail" data-proj="' + esc(l.idProyecto) + '">' + ico('grid') + ' Ver lotes disponibles</button>' + (l.idProyecto && proj.id ? '<button type="button" class="btn" data-act="proj" data-id="' + esc(l.idProyecto) + '">' + ico('building') + ' Ver proyecto</button>' : '') + '</div></div></aside></div>' :
     '<div class="pd-cta">' + waBtn(c, 'CONTACTAR', ico('chat') + ' Escribir por WhatsApp', ctx) + pdVisitBtn(l.idProyecto, 'btn-primary') + '<div class="pd-sub">' + waBtn(c, 'DISPONIBILIDAD', ico('help') + ' Disponibilidad', ctx) + (l.idProyecto && proj.id ? '<button type="button" class="btn" data-act="proj" data-id="' + esc(l.idProyecto) + '">' + ico('building') + ' Ver proyecto</button>' : waBtn(c, 'VENDEDOR', ico('user') + ' Asesor', ctx)) + '</div></div>' +
     pdAdvisor(c) + pdForm('¿Qué te gustaría saber de este lote? (opcional)') + '</div></aside></div>') +
@@ -3836,7 +3839,7 @@ ACT.bulklots = async function () {
 async function lotForm(r) {
   var po = await projOpts(), so = await sellersOpts();
   formModal({
-    title: r ? 'Editar lote' : 'Nuevo lote', values: r || { MONEDA: 'PEN' }, fields: [{ k: 'ID_PROYECTO', l: 'Proyecto', type: 'select', opts: po, req: 1, full: 1 }, { k: 'MANZANA', l: 'Manzana' }, { k: 'NUMERO', l: 'Número de lote', req: 1 }, { k: 'CODIGO_LOTE', l: 'Código (opcional)', help: 'Vacío = se genera (MZ-L)' }, { k: 'AREA_M2', l: 'Área (m²)', type: 'number', req: 1 }, { k: 'PRECIO', l: 'Precio al contado', type: 'number', req: 1 }, { k: 'PRECIO_CUOTAS', l: 'Precio en cuotas (opcional)', type: 'number', help: 'Vacío = solo se muestra el precio al contado' }, { k: 'MONEDA', l: 'Moneda', type: 'select', opts: [{ v: 'PEN', l: 'Soles (PEN)' }, { v: 'USD', l: 'Dólares (USD)' }], noEmpty: 1 }, { k: 'ID_VENDEDOR_ASIGNADO', l: 'Vendedor asignado', type: 'select', opts: so }, { type: 'geo' }, { k: 'PRECIO_NEGOCIABLE', l: 'Precio a tratar (negociable): se muestra la etiqueta «Precio a tratar» al público', type: 'checkbox', full: 1 }, { k: 'DESCRIPCION', l: 'Descripción / características', type: 'textarea', max: 2000, full: 1 }],
+    title: r ? 'Editar lote' : 'Nuevo lote', values: r || { MONEDA: 'PEN' }, fields: [{ k: 'ID_PROYECTO', l: 'Proyecto', type: 'select', opts: po, req: 1, full: 1 }, { k: 'MANZANA', l: 'Manzana' }, { k: 'NUMERO', l: 'Número de lote', req: 1 }, { k: 'CODIGO_LOTE', l: 'Código (opcional)', help: 'Vacío = se genera (MZ-L)' }, { k: 'AREA_M2', l: 'Área (m²)', type: 'number', req: 1 }, { k: 'PRECIO', l: 'Precio al contado', type: 'number', req: 1 }, { k: 'PRECIO_CUOTAS', l: 'Precio en cuotas (opcional)', type: 'number', help: 'Vacío = solo se muestra el precio al contado' }, { k: 'MONEDA', l: 'Moneda', type: 'select', opts: [{ v: 'PEN', l: 'Soles (PEN)' }, { v: 'USD', l: 'Dólares (USD)' }], noEmpty: 1 }, { k: 'ID_VENDEDOR_ASIGNADO', l: 'Vendedor asignado', type: 'select', opts: so }, { type: 'geo' }, { k: 'PRECIO_NEGOCIABLE', l: 'Precio a tratar (negociable): se muestra la etiqueta «Precio negociable» al público', type: 'checkbox', full: 1 }, { k: 'DESCRIPCION', l: 'Descripción / características', type: 'textarea', max: 2000, full: 1 }],
     onSubmit: async function (v) { if (r) v.ID_LOTE = r.ID_LOTE; await api('lotSave', v); toast('Lote guardado', 'ok'); if (CUR) CUR.reload(); }
   });
 }
