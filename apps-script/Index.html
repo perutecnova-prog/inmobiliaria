@@ -1729,7 +1729,7 @@ function brandHtml() {
 function setBrand(b) {
   b = Object.assign({}, b); b.logo = normImgUrl(b.logo); b.fondo = normImgUrl(b.fondo);
   if (b.banner) { b.banner = Object.assign({}, b.banner); b.banner.fondo = normImgUrl(b.banner.fondo); b.banner.fondos = (b.banner.fondos || []).map(normImgUrl).filter(Boolean); b.banner.persona = normImgUrl(b.banner.persona); }
-  S.cfg = Object.assign(S.cfg || {}, { empresa: b.empresa, logo: b.logo, pie: b.pie, slogan: b.slogan, titulo: b.titulo, sub: b.sub, lema: b.lema, desc: b.desc, fondo: b.fondo, blur: b.blur, color: b.color, emp: b.emp || {}, pub: b.pub || {}, cal: b.cal || {}, banner: b.banner || {} });
+  S.cfg = Object.assign(S.cfg || {}, { empresa: b.empresa, logo: b.logo, pie: b.pie, slogan: b.slogan, titulo: b.titulo, sub: b.sub, lema: b.lema, desc: b.desc, fondo: b.fondo, blur: b.blur, color: b.color, emp: b.emp || {}, pub: b.pub || {}, cal: b.cal || {}, banner: b.banner || {}, asesores: b.asesores || [] });
 }
 function hexMix(hex, to, t) {
   var n = parseInt(hex.slice(1), 16), r = [n >> 16 & 255, n >> 8 & 255, n & 255];
@@ -2291,12 +2291,14 @@ ACT.legal = function (el) {
 };
 
 /* ===== Constancia de reserva de visita para el cliente (en pantalla; se puede imprimir o guardar en PDF) */
+/* Selector de asesor (vendedor) para la visita: opcional; los nombres salen de los vendedores activos */
+function aseSelect() { var a = (S.cfg && S.cfg.asesores) || []; return a.length ? '<label class="f"><span class="lt">Elige a tu asesor (opcional)</span><select name="idVendedor"><option value="">Cualquier asesor disponible</option>' + a.map(function (v) { return '<option value="' + esc(v.id) + '">' + esc(v.nombre) + '</option>'; }).join('') + '</select></label>' : ''; }
 function visitProof(r, x) {
   if (!r || !r.codigo) return;
   var c = S.cfg || {}, e = c.emp || {}, row = function (k, v) { return v ? '<tr><td>' + k + '</td><td>' + v + '</td></tr>' : ''; };
   var body = '<div class="vp-card" id="vpcard"><div class="vp-hd"><div class="vp-brand">' + brandHtml() + '</div><div class="vp-tt"><small>Constancia de reserva de visita</small><b>N.º ' + esc(r.codigo) + '</b></div></div>' +
     '<div class="vp-st">' + ico('clock') + ' POR CONFIRMAR</div>' +
-    '<table class="vp-tb">' + row('Fecha', esc(dLong(r.fecha))) + row('Horario', esc(r.todo ? 'Todo el día' : r.hi + ' a ' + r.hf)) + row('Proyecto', esc(r.proyecto || '')) + row('Lugar', esc(r.direccion || '')) + row('A nombre de', esc(x.nombre)) + row('Teléfono', esc(x.tel)) + row('Registrado', esc(fmtDate ? fmtDate(r.registrado || '') : (r.registrado || ''))) + '</table>' +
+    '<table class="vp-tb">' + row('Fecha', esc(dLong(r.fecha))) + row('Horario', esc(r.todo ? 'Todo el día' : r.hi + ' a ' + r.hf)) + row('Proyecto', esc(r.proyecto || '')) + row('Lugar', esc(r.direccion || '')) + row('Tu asesor', esc(r.asesor || '')) + row('A nombre de', esc(x.nombre)) + row('Teléfono', esc(x.tel)) + row('Registrado', esc(fmtDate ? fmtDate(r.registrado || '') : (r.registrado || ''))) + '</table>' +
     '<p class="vp-nt">' + ico('phone') + '<span>Un asesor te llamará para <b>confirmar tu visita</b>. ' + (r.correoEnviado ? 'También te enviamos esta constancia a tu correo <b>' + esc(x.correo) + '</b>.' : 'Guarda esta constancia (descárgala en PDF o toma una captura de pantalla).') + '</span></p>' +
     (e.tel || e.mail ? '<p class="vp-ft">' + esc([c.empresa, e.tel, e.mail].filter(Boolean).join(' · ')) + '</p>' : '') + '</div>';
   var m = modal({ title: '¡Visita separada!', sub: 'Esta es tu constancia', body: body, foot: '<button class="btn" data-x>Cerrar</button><button class="btn btn-primary" data-pr>' + ico('download') + ' Descargar constancia (PDF)</button>' });
@@ -2322,7 +2324,7 @@ function visitProofPdf(r, x) {
   t(r.codigo, W / 2, y + 66, 60, { w: 900, al: 'center' });
   rr(W / 2 - 220, y + 110, 440, 74, 37, '#fef3c7'); t('POR CONFIRMAR', W / 2, y + 160, 34, { w: 900, col: '#b45309', al: 'center' });
   y = 720;
-  var rows = [['Fecha', dLong(r.fecha)], ['Horario', r.todo ? 'Todo el día' : r.hi + ' a ' + r.hf], ['Proyecto', r.proyecto], ['Lugar', r.direccion], ['A nombre de', x.nombre], ['Teléfono', x.tel], ['Registrado', fmtDate(r.registrado || '')]].filter(function (q) { return q[1]; });
+  var rows = [['Fecha', dLong(r.fecha)], ['Horario', r.todo ? 'Todo el día' : r.hi + ' a ' + r.hf], ['Proyecto', r.proyecto], ['Lugar', r.direccion], ['Tu asesor', r.asesor], ['A nombre de', x.nombre], ['Teléfono', x.tel], ['Registrado', fmtDate(r.registrado || '')]].filter(function (q) { return q[1]; });
   rows.forEach(function (q) {
     t(q[0], M, y, 30, { w: 500, col: '#64748b' });
     var h = wrap(q[1], 440, y, 32, W - 440 - M, 42, { w: 800 });
@@ -2353,7 +2355,7 @@ function bindLead(app) {
     if (vf) { // con fecha: se registra en el calendario como «Por confirmar» y aparece de inmediato en la agenda
       var sl = vh.split('|');
       try {
-        var cmail = f.correo.value.trim(), rr = await api('publicCalendarSubmit', { fecha: vf, todoElDia: 'NO', horaInicio: sl[0], horaFin: sl[1], nombre: nombre, telefono: tel, correo: cmail, idProyecto: f.idProyecto.value, mensaje: 'Solicitud de información desde la portada', sid: S.sid });
+        var cmail = f.correo.value.trim(), rr = await api('publicCalendarSubmit', { fecha: vf, todoElDia: 'NO', horaInicio: sl[0], horaFin: sl[1], nombre: nombre, telefono: tel, correo: cmail, idProyecto: f.idProyecto.value, idVendedor: f.idVendedor ? f.idVendedor.value : '', mensaje: 'Solicitud de información desde la portada', sid: S.sid });
         f.innerHTML = '<div class="lead-ok"><span>' + ico('check') + '</span><h3>¡Gracias, ' + esc(nombre.split(' ')[0]) + '!</h3><p>Separamos tu visita para el <b>' + esc(dLong(vf)) + '</b> de <b>' + esc(sl[0]) + '</b> a <b>' + esc(sl[1]) + '</b>.<br>Ya aparece en la agenda como «Por confirmar». Un asesor te llamará para confirmarla.</p><button type="button" class="btn btn-sm btn-primary vp-btn" data-act="vproof">' + ico('file-check') + ' Ver mi constancia</button> <button type="button" class="btn btn-sm" data-act="pnav" data-t="pcal">' + ico('calendar') + ' Ver en la agenda</button></div>';
         visitProof(rr, { nombre: nombre, tel: tel, correo: cmail });
         if (PUB.cal) PUB.cal.reload(); refreshLeadDates();
@@ -2581,7 +2583,7 @@ async function renderPublic() {
     (calOn ? '' : '<form class="lead" id="lead" novalidate><h3>' + (calOn ? 'Recibe información o agenda tu visita' : 'Quiero recibir información') + '</h3><p class="small muted">Déjanos tus datos y un asesor te contactará.</p>' +
     '<label class="f"><span class="lt">Nombre completo <span class="rq">*</span></span><input name="nombre" maxlength="100" autocomplete="name" required></label>' +
     '<div class="two"><label class="f"><span class="lt">Teléfono <span class="rq">*</span></span><input name="telefono" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" required></label><label class="f"><span class="lt">Correo</span><input name="correo" type="email" maxlength="100" autocomplete="email" placeholder="Para enviarte tu constancia"></label></div>' +
-    '<label class="f"><span class="lt">Proyecto de interés</span><select name="idProyecto"><option value="">Cualquiera</option></select></label>' +
+    '<label class="f"><span class="lt">Proyecto de interés</span><select name="idProyecto"><option value="">Cualquiera</option></select></label>' + aseSelect() +
     '<div id="leadvt" class="hide"><div class="two"><label class="f"><span class="lt">Fecha de visita</span><select name="vfecha"><option value="">Sin fecha por ahora</option></select></label><label class="f"><span class="lt">Hora</span><select name="vhora" disabled><option value="">—</option></select></label></div><button type="button" class="lead-lk" data-act="pnav" data-t="pcal">' + ico('calendar') + ' Ver agenda completa</button></div>' +
     '<label class="chk lg-chk"><input type="checkbox" name="ok"> <span>He leído y acepto el <a href="#" data-act="legal" data-doc="datos">Tratamiento de mis datos personales</a>.</span></label><label class="chk lg-chk"><input type="checkbox" name="okcom"> <span>He leído y acepto la <a href="#" data-act="legal" data-doc="com">Política para envío de comunicaciones comerciales</a> (opcional).</span></label><div class="err" role="alert"></div>' +
     '<button class="btn btn-primary btn-lg" type="submit">Enviar</button></form>') + '</div></section>' +
@@ -3782,7 +3784,7 @@ function pubBooking(host) {
       h += '<div class="bkw-sum">' + ico('clock') + '<div class="grow"><b>' + esc(st.slot.hi) + ' – ' + esc(st.slot.hf) + '</b><span>' + c.dur + ' minutos' + (pn ? ' · ' + esc(pn) : '') + '</span></div><button type="button" class="bkw-chg">Cambiar</button></div>' +
         '<form class="bkw-form" novalidate><label class="f"><span class="lt">Nombre completo <span class="rq">*</span></span><input name="nombre" maxlength="100" autocomplete="name" required></label>' +
         '<div class="bkw-two"><label class="f"><span class="lt">Teléfono / celular <span class="rq">*</span></span><input name="telefono" type="tel" maxlength="20" inputmode="tel" autocomplete="tel" required></label><label class="f"><span class="lt">Correo</span><input name="correo" type="email" maxlength="100" autocomplete="email" placeholder="Para enviarte tu constancia"></label></div>' +
-        '<label class="f"><span class="lt">Mensaje (opcional)</span><textarea name="mensaje" maxlength="400" rows="2" placeholder="Ej.: iré con mi familia"></textarea></label>' +
+        aseSelect() + '<label class="f"><span class="lt">Mensaje (opcional)</span><textarea name="mensaje" maxlength="400" rows="2" placeholder="Ej.: iré con mi familia"></textarea></label>' +
         '<label class="chk lg-chk"><input type="checkbox" name="ok"> <span>He leído y acepto el <a href="#" data-act="legal" data-doc="datos">Tratamiento de mis datos personales</a>.</span></label><label class="chk lg-chk"><input type="checkbox" name="okcom"> <span>He leído y acepto la <a href="#" data-act="legal" data-doc="com">Política para envío de comunicaciones comerciales</a> (opcional).</span></label><div class="err" role="alert"></div>' +
         '<button class="btn btn-primary btn-lg" type="submit">' + ico('check') + ' Separar mi visita</button></form>';
       side.innerHTML = h; bindP();
@@ -3796,7 +3798,7 @@ function pubBooking(host) {
         if (!f.ok.checked) { er.textContent = 'Acepta el Tratamiento de tus datos personales para continuar'; return; }
         var b = $('button[type=submit]', f); b.disabled = true; b.textContent = 'Separando…';
         try {
-          var cmail = f.correo.value.trim(), rr = await api('publicCalendarSubmit', { fecha: st.sel, todoElDia: 'NO', horaInicio: st.slot.hi, horaFin: st.slot.hf, nombre: nombre, telefono: tel, correo: cmail, idProyecto: st.proj, mensaje: f.mensaje.value.trim(), sid: S.sid });
+          var cmail = f.correo.value.trim(), rr = await api('publicCalendarSubmit', { fecha: st.sel, todoElDia: 'NO', horaInicio: st.slot.hi, horaFin: st.slot.hf, nombre: nombre, telefono: tel, correo: cmail, idProyecto: st.proj, idVendedor: f.idVendedor ? f.idVendedor.value : '', mensaje: f.mensaje.value.trim(), sid: S.sid });
           st.done = { nombre: nombre.split(' ')[0], fecha: st.sel, hi: st.slot.hi, hf: st.slot.hf, tel: tel, proy: pn }; st.slot = null; st.step = 'slots';
           toast('¡Visita separada! Te llamaremos para confirmarla.', 'ok'); load(true); refreshLeadDates(); visitProof(rr, { nombre: nombre, tel: tel, correo: cmail });
         } catch (x) { er.textContent = x.message || 'No se pudo enviar. Intenta de nuevo.'; b.disabled = false; b.innerHTML = ico('check') + ' Separar mi visita'; load(true); }
