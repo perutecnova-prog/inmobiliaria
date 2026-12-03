@@ -41,6 +41,7 @@ function routes() {
   auditList: { roles: [A], fn: apiAuditList },
   notificationsList: { roles: [A], fn: apiNotificationsList },
   visitsStats: { roles: [A], fn: apiVisitsStats },
+  mailTest: { roles: [A], fn: apiMailTest },
   // ---- proyectos, lotes, multimedia
   projectsList: { roles: BOTH, fn: apiProjectsList },
   projectsLite: { roles: BOTH, fn: apiProjectsLite },
