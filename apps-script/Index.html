@@ -1133,6 +1133,17 @@ body.modal-open .story{display:none}
 @media(max-width:560px){.stv-box{height:100dvh;height:100vh;border-radius:0}.story{left:12px}.st-ring{width:66px;height:66px}}
 @media(prefers-reduced-motion:reduce){.st-ring{animation:none}}
 .bk-prev.bk-st9{height:200px;background:#0b1220}.bk-prev.bk-st9 video,.bk-prev.bk-st9 img{max-height:200px;height:200px;width:auto;object-fit:contain}
+/* Sección de garantía (sellos dibujados) */
+.gar{max-width:1240px;margin:26px auto 0;padding:0 20px}
+.gar-in{display:flex;align-items:center;gap:30px;padding:28px 34px;border-radius:26px;background:radial-gradient(500px 220px at 85% 50%,rgba(245,158,11,.12),transparent 70%),var(--card);border:1px solid var(--border);box-shadow:var(--shadow)}
+.gar-tx{flex:1;min-width:0}.gar-tx h2{margin:8px 0 6px;font-size:clamp(22px,3vw,30px);letter-spacing:-.02em}.gar-tx p{margin:0;color:var(--muted);font-size:15px;line-height:1.6;max-width:520px}.gar-tx p b{color:var(--text)}
+.gar-seals{display:flex;gap:22px;flex-shrink:0}
+.gar-seals figure{margin:0;display:flex;flex-direction:column;align-items:center;text-align:center;width:170px}
+.seal{width:150px;height:auto;filter:drop-shadow(0 12px 18px rgba(0,0,0,.22));transition:transform .3s}
+.gar-seals figure:hover .seal{transform:rotate(-6deg) scale(1.04)}
+.gar-seals figcaption{margin-top:4px}.gar-seals figcaption b{display:block;font-size:14.5px;color:var(--text)}.gar-seals figcaption span{font-size:12.5px;color:var(--muted)}
+@media(max-width:900px){.gar-in{flex-direction:column;text-align:center;padding:24px 18px;gap:16px}.gar-tx p{margin:0 auto}}
+@media(max-width:560px){.gar{padding:0 14px;margin-top:18px}.gar-seals{gap:10px}.gar-seals figure{width:46vw;max-width:170px}.seal{width:min(130px,38vw)}}
 /* Sellos legales */
 .sellos{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
 .sello{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 8px;border-radius:99px;font-size:12px;font-weight:800;line-height:1.15}
@@ -2228,6 +2239,7 @@ async function renderPublic() {
     '<div><span class="ti">📄</span><div><b>Documentos a la vista</b><small>Planos y archivos</small></div></div>' +
     '<div><span class="ti">🧾</span><div><b>Pagos con respaldo</b><small>Voucher validado</small></div></div>' +
     (((S.cfg.banner || {}).sellos || {}).sunarp ? '<div><span class="ti">🛡️</span><div><b>Registrado en SUNARP</b><small>' + ((((S.cfg.banner || {}).sellos || {}).indep) ? 'Título independizado' : 'Inscrito en registros públicos') + '</small></div></div>' : '<div><span class="ti">🛡️</span><div><b>Contrato registrado</b><small>Paso a paso</small></div></div>') + '</div></section>' +
+    garantiaHtml() +
     '<section class="how" id="phow"><div class="how-in"><div class="sec-h" style="margin:0 0 22px"><div><span class="eyebrow dark">Cómo comprar</span><h2>Tu terreno en 4 pasos</h2><p class="muted">Toca un paso para ir directo a esa parte de la página.</p></div></div><div class="steps">' +
     STEPS.map(function (x) { return '<button type="button" class="st st-l" data-act="pnav" data-t="' + x[3] + '"><span class="n">' + x[0] + '</span><b>' + x[1] + '</b><p>' + x[2] + '</p><span class="st-go">' + x[4] + ' →</span></button>'; }).join('') + '</div></div></section>' +
     '<div class="wrap"><section id="pfeat"></section>' +
@@ -2384,6 +2396,25 @@ function lotPlanSvg(l, ratio) {
 function lotPlanTag(cls) { return '<span class="lp-tag' + (cls ? ' ' + cls : '') + '">' + ico('map') + ' Ubicación en el plano</span>'; }
 function cnClass(n) { return n === 1 ? 'one' : n === 2 ? 'two' : ''; }
 /* Sellos legales (publicidad de confianza): Registrado en SUNARP y Título independizado */
+/* Sección de garantía: dos sellos dibujados (tipo medalla) — solo diseño */
+function sealSvg(kind) {
+  var gold = kind === 'sun', id = 'sg' + kind, c1 = gold ? '#fcd34d' : '#86efac', c2 = gold ? '#b45309' : '#15803d', c3 = gold ? '#78350f' : '#14532d';
+  var top = gold ? 'REGISTRADO EN' : 'TÍTULO', bot = gold ? 'SUNARP' : 'INDEPENDIZADO', pts = '';
+  for (var i = 0; i < 48; i++) { var a = i / 48 * Math.PI * 2, r = i % 2 ? 92 : 100; pts += (100 + r * Math.cos(a)).toFixed(1) + ',' + (100 + r * Math.sin(a)).toFixed(1) + ' '; }
+  var icon = gold ? '<path d="M100 66l26 10v20c0 18-11 31-26 37-15-6-26-19-26-37V76z" fill="#fff" opacity=".95"/><path d="M89 99l8 8 16-17" fill="none" stroke="' + c2 + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
+    : '<path d="M82 64h26l14 14v52a4 4 0 0 1-4 4H82a4 4 0 0 1-4-4V68a4 4 0 0 1 4-4z" fill="#fff" opacity=".95"/><path d="M108 64v14h14" fill="none" stroke="' + c2 + '" stroke-width="3"/><path d="M88 106l8 8 15-16" fill="none" stroke="' + c2 + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+  return '<svg class="seal" viewBox="0 0 200 238" role="img" aria-label="' + top + ' ' + bot + '"><defs><linearGradient id="' + id + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient>' +
+    '<path id="' + id + 't" d="M100 100m-66 0a66 66 0 1 1 132 0"/><path id="' + id + 'b" d="M100 100m-74 0a74 74 0 0 0 148 0"/></defs>' +
+    '<path d="M62 168l-22 62 24-10 14 22 20-60z" fill="' + c3 + '"/><path d="M138 168l22 62-24-10-14 22-20-60z" fill="' + c3 + '"/>' +
+    '<polygon points="' + pts + '" fill="url(#' + id + 'g)"/><circle cx="100" cy="100" r="84" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><circle cx="100" cy="100" r="56" fill="' + c2 + '"/><circle cx="100" cy="100" r="56" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="3 5"/>' +
+    '<text font-size="15" font-weight="900" letter-spacing="2.5" fill="' + c3 + '" text-anchor="middle"><textPath href="#' + id + 't" startOffset="50%">' + top + '</textPath></text>' +
+    '<text font-size="' + (gold ? 17 : 13) + '" font-weight="900" letter-spacing="' + (gold ? 5 : 2) + '" fill="' + c3 + '" text-anchor="middle" dominant-baseline="hanging"><textPath href="#' + id + 'b" startOffset="50%">' + bot + '</textPath></text>' +
+    '<text x="38" y="105" font-size="14" fill="#fff" text-anchor="middle">★</text><text x="162" y="105" font-size="14" fill="#fff" text-anchor="middle">★</text>' + icon + '</svg>';
+}
+function garantiaHtml() {
+  return '<section class="gar" id="pgar" data-noico><div class="gar-in"><div class="gar-tx"><span class="eyebrow dark">Garantía legal</span><h2>Compra con total seguridad</h2><p>Nuestros lotes cuentan con respaldo legal: están <b>registrados en SUNARP</b> y tienen <b>título independizado</b>, para que inviertas con tranquilidad.</p></div>' +
+    '<div class="gar-seals"><figure>' + sealSvg('sun') + '<figcaption><b>Registrado en SUNARP</b><span>Inscrito en registros públicos</span></figcaption></figure><figure>' + sealSvg('tit') + '<figcaption><b>Título independizado</b><span>Cada lote con su propia partida</span></figcaption></figure></div></div></section>';
+}
 function sellosHtml(o, big) {
   if (!o || (!o.sunarp && !o.indep)) return '';
   return '<div class="sellos' + (big ? ' big' : '') + '" data-noico>' + (o.sunarp ? '<span class="sello s-sun">' + ico('shield') + '<span><b>Registrado en SUNARP</b>' + (big && o.partida ? '<small>Partida N° ' + esc(o.partida) + '</small>' : '') + '</span></span>' : '') +
