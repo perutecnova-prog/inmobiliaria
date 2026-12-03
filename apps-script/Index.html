@@ -1423,6 +1423,17 @@ body.pub{overflow-x:clip} /* «clip» recorta igual que «hidden» pero deja fun
 @media(max-width:1100px){.pnav{gap:4px}.pnav button{padding:8px 11px;border-radius:12px}}
 @media(max-width:900px){.pub-h,[data-theme=dark] .pub-h{margin:8px 10px 0;top:calc(8px + env(safe-area-inset-top))}.pub-h .pub-in{border-radius:20px;padding:8px 8px 8px 14px}.pub-h .ph-btn{padding:0 14px}}
 @media(max-width:560px){.pub-h .ph-btn,.pub-h [data-act=theme],.pub-h .pmb{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%}}
+/* ===== Ficha pública: la franja de color va DEBAJO de la foto (la imagen se ve completa, sin taparse) */
+.md-pub .pd-hero:has(>.pd-cap){--phh:min(54vh,480px);height:auto;display:flex;flex-direction:column}
+.md-pub .pd-hero:has(>.pd-cap)::before{content:"";display:block;height:var(--phh);flex-shrink:0}
+.md-pub .pd-hero:has(>.pd-cap)>.pd-s{bottom:auto;height:var(--phh)}
+.md-pub .pd-hero:has(>.pd-cap)>.pd-shade{display:none}
+.md-pub .pd-hero:has(>.pd-cap)>.pd-nav{top:calc(var(--phh) / 2)}
+.md-pub .pd-hero:has(>.pd-cap) .lp-tag.lp-hero{bottom:auto;top:calc(var(--phh) - 52px)}
+.md-pub .pd-hero:has(>.pd-cap)>.pd-cap{position:relative;left:auto;right:auto;bottom:auto;max-width:none;width:100%;border-radius:0;box-shadow:none;padding:22px 32px 24px;cursor:default}
+.md-pub .pd-hero.none:has(>.pd-cap){--phh:min(26vh,200px)}
+.md-pub .pd-hero.none:has(>.pd-cap)>svg{position:absolute;left:50%;top:calc(var(--phh) / 2);margin:0;transform:translate(-50%,-50%)}
+@media(max-width:960px){.md-pub .pd-hero:has(>.pd-cap){--phh:min(42vh,340px)}.md-pub .pd-hero:has(>.pd-cap)>.pd-cap{padding:16px 20px 18px}}
 </style>
 </head>
 <body>
