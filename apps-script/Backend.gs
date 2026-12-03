@@ -1287,17 +1287,24 @@ function sendNotification(rcpt, tipo, opId, tipoOp, subject, html, fileId, keySu
   });
 }
 // Administradores reciben todo; el vendedor solo lo suyo. Un correo individual por destinatario (sin CC/BCC).
-function notifyEvent(tipo, opId, tipoOp, sellerId, subject, innerHtml) {
-  try {
-    var html = emailWrap(subject, innerHtml);
-    readAll('USUARIOS').forEach(function (u) {
-      if (u.ESTADO !== 'ACTIVO') return;
-      if (u.ROL === 'ADMIN' || (u.ROL === 'VENDEDOR' && u.ID_USUARIO === sellerId)) sendNotification(u, tipo, opId, tipoOp, subject, html, '', '');
-    });
-  } catch (e) { audit(null, 'NOTIFICACION_ERROR', tipoOp, opId, String(e.message || e), 'ERROR'); }
+function notifyEvent(tipo, opId, tipoOp, sellerId, subject, innerHtml, opts) {
+  // sellerId puede ser un id o una lista de ids de vendedores. Cada destinatario se envía por separado:
+  // si falla uno, los demás igual reciben su correo. opts.empresa = también al correo de contacto de la empresa.
+  opts = opts || {};
+  var html = emailWrap(subject, innerHtml), sids = Array.isArray(sellerId) ? sellerId : [sellerId], sent = {};
+  var users = []; try { users = readAll('USUARIOS'); } catch (e) { audit(null, 'NOTIFICACION_ERROR', tipoOp, opId, String(e.message || e), 'ERROR'); return; }
+  users.forEach(function (u) {
+    if (u.ESTADO !== 'ACTIVO') return;
+    if (!(u.ROL === 'ADMIN' || (u.ROL === 'VENDEDOR' && sids.indexOf(u.ID_USUARIO) >= 0))) return;
+    try { sendNotification(u, tipo, opId, tipoOp, subject, html, '', ''); sent[String(u.CORREO).toLowerCase()] = 1; }
+    catch (e) { audit(null, 'NOTIFICACION_ERROR', tipoOp, opId, (u.CORREO || '') + ': ' + String(e.message || e), 'ERROR'); }
+  });
+  var em = String(cfg('CORREO_EMPRESA', '') || '').toLowerCase();
+  if (opts.empresa && isEmail(em) && !sent[em]) { try { sendNotification({ ID_USUARIO: 'EMPRESA', CORREO: em, ESTADO: 'ACTIVO', ROL: 'EMPRESA' }, tipo, opId, tipoOp, subject, html, '', ''); } catch (e) { audit(null, 'NOTIFICACION_ERROR', tipoOp, opId, em + ': ' + String(e.message || e), 'ERROR'); } }
 }
 function retryNotificationsJob() {
   readAll('NOTIFICACIONES').filter(function (n) { return n.ESTADO_ENVIO === 'ERROR' && num(n.INTENTOS) < 5 && n.CUERPO; }).slice(0, 30).forEach(function (n) {
+    if (n.ID_DESTINATARIO === 'EMPRESA') { var k0 = String(n.CLAVE_IDEMPOTENCIA).split('|'); sendNotification({ ID_USUARIO: 'EMPRESA', CORREO: n.CORREO_DESTINATARIO, ESTADO: 'ACTIVO', ROL: 'EMPRESA' }, k0[0], n.ID_OPERACION, n.TIPO_OPERACION, n.ASUNTO, n.CUERPO, '', ''); return; }
     if (n.TIPO_DESTINATARIO === 'CLIENTE') { sendClientMail(n.CORREO_DESTINATARIO, n.CLAVE_IDEMPOTENCIA, n.TIPO_OPERACION, n.ID_OPERACION, n.ASUNTO, n.CUERPO); return; } // correos a clientes
     var u = findOne('USUARIOS', 'ID_USUARIO', n.ID_DESTINATARIO); if (!u) return;
     var k = String(n.CLAVE_IDEMPOTENCIA).split('|');
@@ -2212,8 +2219,10 @@ function apiPublicCalendarSubmit(_u, p) {
     if (sellerId) logActivity(sellerId, 'CONSULTA', 'Visita elegida desde la página pública: ' + nombre + ' (' + tel + ') · ' + fecha + ' ' + hor, { proj: idp }, { origen: 'AUTOMATICO', key: 'CALSOL|' + d.ID_EVENTO });
   } catch (x) {}
   audit(null, 'CALENDARIO_SOLICITUD', 'CALENDARIO', d.ID_EVENTO, fecha + ' · ' + hor + ' · ' + nombre);
-  notifyEvent('SOLICITUD_FECHA', d.ID_EVENTO, 'CALENDARIO', sellerId, 'Nueva visita solicitada - ' + fecha + ' ' + hor,
-    '<p>Un visitante eligió una fecha en el calendario de la página pública. Quedó como <b>Por confirmar</b>.</p><p>Fecha: <b>' + esc(fecha) + '</b><br>Horario: ' + esc(hor) + (pr ? '<br>Proyecto: ' + esc(pr.NOMBRE) : '') + (ase ? '<br>Asesor elegido por el cliente: <b>' + esc(ase.NOMBRE_COMPLETO) + '</b>' : (sellerId ? '<br>Asesor asignado: <b>' + esc(sellerName(sellerId)) + '</b>' : '')) + '<br>Nombre: ' + esc(nombre) + '<br>Teléfono: ' + esc(tel) + (mail ? '<br>Correo: ' + esc(mail) : '') + (msg ? '<br>Mensaje: ' + esc(msg) : '') + '</p><p>Confírmela o recházela desde el panel: menú <b>Calendario</b>.</p>');
+  // Vendedores a avisar: el elegido por el cliente; si no eligió, el asignado al proyecto; si no hay, TODOS los vendedores activos.
+  var avisar = sellerId ? [sellerId] : readAll('USUARIOS').filter(function (u) { return u.ROL === 'VENDEDOR' && u.ESTADO === 'ACTIVO'; }).map(function (u) { return u.ID_USUARIO; });
+  notifyEvent('SOLICITUD_FECHA', d.ID_EVENTO, 'CALENDARIO', avisar, '🔔 Nueva visita solicitada - ' + fecha + ' ' + hor,
+    '<p>Un visitante eligió una fecha en el calendario de la página pública. Quedó como <b>Por confirmar</b>.</p><p>Fecha: <b>' + esc(fecha) + '</b><br>Horario: ' + esc(hor) + (pr ? '<br>Proyecto: ' + esc(pr.NOMBRE) : '') + (ase ? '<br>Asesor elegido por el cliente: <b>' + esc(ase.NOMBRE_COMPLETO) + '</b>' : (sellerId ? '<br>Asesor asignado: <b>' + esc(sellerName(sellerId)) + '</b>' : '')) + '<br>Nombre: ' + esc(nombre) + '<br>Teléfono: ' + esc(tel) + (mail ? '<br>Correo: ' + esc(mail) : '') + (msg ? '<br>Mensaje: ' + esc(msg) : '') + '</p><p>Confírmela o recházela desde el panel: menú <b>Calendario</b>.</p>' + (publicUrl() ? '<p><a href="' + esc(publicUrl()) + '" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#1f3a5f;color:#fff;text-decoration:none;font-weight:bold">Entrar al sistema para confirmar</a></p>' : ''), { empresa: true });
   var enviado = false;
   if (mail) { try { enviado = sendClientVisitMail('SOLICITUD', d, pr, { nombre: nombre, telefono: tel, correo: mail, fecha: fecha, hor: hor, asesor: sellerId ? sellerName(sellerId) : '' }); } catch (x) {} }
   return { fecha: fecha, todo: todo === 'SI', hi: hi, hf: hf, codigo: d.ID_EVENTO, proyecto: pr ? pr.NOMBRE : '', direccion: pr ? [pr.DIRECCION, pr.DISTRITO, pr.PROVINCIA].filter(Boolean).join(', ') : '', correoEnviado: enviado, registrado: d.FECHA_REGISTRO, asesor: sellerId ? sellerName(sellerId) : '' };
