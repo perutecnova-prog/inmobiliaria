@@ -1405,24 +1405,6 @@ body.modal-open .story{display:none}
 .md-pub .pd-form .ok{background:rgba(255,255,255,.14);color:#fff}
 @media(max-width:960px){.md-pub .pd-cap{left:0;right:0;bottom:0;max-width:none;border-radius:0;padding:16px 20px}}
 @media(max-width:560px){.md-pub .pd-cap h2{font-size:26px}.md-pub .pd-card:not(.sold) .pd-price>b{font-size:34px}}
-/* ===== Barra de navegación pública flotante (tarjeta redondeada que se queda arriba al bajar) */
-.pub-h,[data-theme=dark] .pub-h{top:calc(10px + env(safe-area-inset-top));margin:10px 16px 0;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;pointer-events:none}
-.pub-h>*{pointer-events:auto}
-.pub-h .pub-in{padding:10px 12px 10px 20px;border-radius:24px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(15,23,42,.06);box-shadow:0 14px 40px -12px rgba(15,23,42,.28)}
-[data-theme=dark] .pub-h .pub-in{background:rgba(11,22,36,.9);border-color:rgba(255,255,255,.08)}
-.pnav{gap:6px}
-.pnav button{background:var(--soft);color:var(--primary);font-weight:700;border-radius:14px;padding:10px 16px;transition:background .15s,color .15s,transform .15s}
-.pnav button:hover{background:color-mix(in srgb,var(--accent) 22%,var(--card));color:var(--primary);transform:translateY(-1px)}
-.pnav button.on{background:var(--primary);color:#fff}
-[data-theme=dark] .pnav button{color:var(--text)}
-.pub-h .ph-btn{border-radius:99px;min-height:44px;padding:0 22px;font-weight:800}
-.pub-h [data-act=theme]{border-radius:50%}
-.pmn{border-radius:20px;margin-top:8px;box-shadow:0 18px 40px -12px rgba(15,23,42,.3);border:1px solid var(--border)}
-#pfeat,#pcat,#pplan,#pcal,#pcontact,#phow{scroll-margin-top:100px}
-body.pub{overflow-x:clip} /* «clip» recorta igual que «hidden» pero deja funcionar la barra fija (sticky) */
-@media(max-width:1100px){.pnav{gap:4px}.pnav button{padding:8px 11px;border-radius:12px}}
-@media(max-width:900px){.pub-h,[data-theme=dark] .pub-h{margin:8px 10px 0;top:calc(8px + env(safe-area-inset-top))}.pub-h .pub-in{border-radius:20px;padding:8px 8px 8px 14px}.pub-h .ph-btn{padding:0 14px}}
-@media(max-width:560px){.pub-h .ph-btn,.pub-h [data-act=theme],.pub-h .pmb{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%}}
 /* ===== Ficha pública: la franja de color va DEBAJO de la foto (la imagen se ve completa, sin taparse) */
 .md-pub .pd-hero:has(>.pd-cap){--phh:min(54vh,480px);height:auto;display:flex;flex-direction:column}
 .md-pub .pd-hero:has(>.pd-cap)::before{content:"";display:block;height:var(--phh);flex-shrink:0}
@@ -1445,6 +1427,31 @@ body.pub{overflow-x:clip} /* «clip» recorta igual que «hidden» pero deja fun
 @media(max-width:960px){.md-pub .pd-hero:has(>.pd-cap){--phh:min(46vh,380px)}.md-pub .pd-hero:has(>.pd-cap)>.pd-cap{padding:10px 16px 11px}.md-pub .pd-hero:has(>.pd-cap)>.pd-cap h2{font-size:18px}.md-pub .pd-hero:has(>.pd-cap)>.pd-cap .pd-tags{margin-left:0}}
 /* ===== Celular: la ficha pública (proyecto/lote) se puede deslizar con el dedo */
 @media(max-width:900px){.md.md-pub{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}
+/* ===== Navegación pública institucional: barra superior de contacto + encabezado blanco a todo el ancho */
+body.pub{overflow-x:clip} /* «clip» recorta igual que «hidden» pero deja funcionar el encabezado fijo (sticky) */
+.pub-top{background:var(--primary);color:rgba(255,255,255,.88);font-size:12.5px;font-weight:600}
+.pt-in{max-width:1240px;margin:0 auto;padding:8px 20px;padding-top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.pt-l,.pt-r{display:flex;align-items:center;gap:18px;min-width:0}
+.pt-l span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pub-top a{display:inline-flex;align-items:center;gap:6px;color:rgba(255,255,255,.88);text-decoration:none;white-space:nowrap;transition:color .15s}
+.pub-top a:hover{color:var(--accent)}
+.pub-top svg{width:14px;height:14px;flex-shrink:0}
+.pt-soc{display:inline-flex;gap:4px;padding-left:14px;border-left:1px solid rgba(255,255,255,.2)}
+.pt-soc a{width:26px;height:26px;border-radius:50%;justify-content:center;background:rgba(255,255,255,.1)}.pt-soc a:hover{background:var(--accent);color:var(--pub-at,#1b1305)}
+.pub-h,[data-theme=dark] .pub-h{top:0;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid var(--border);box-shadow:0 6px 20px -12px rgba(15,23,42,.25)}
+.pub-h .pub-in{padding-top:14px;padding-bottom:14px}
+.pnav{gap:2px;margin-left:24px}
+.pnav button{position:relative;background:none;border-radius:0;padding:10px 14px;font-size:14.5px;font-weight:700;color:var(--text);transition:color .15s}
+.pnav button::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:3px;border-radius:3px;background:var(--accent);transform:scaleX(0);transition:transform .2s}
+.pnav button:hover,.pnav button.on{background:none;color:var(--primary)}
+.pnav button:hover::after,.pnav button.on::after{transform:scaleX(1)}
+[data-theme=dark] .pnav button:hover,[data-theme=dark] .pnav button.on{color:var(--accent)}
+.pub-h .ph-btn{border-radius:99px;min-height:46px;padding:0 24px;font-weight:800;font-size:14px}
+.pub-h [data-act=theme]{border-radius:50%}
+#pfeat,#pcat,#pplan,#pcal,#pcontact,#phow{scroll-margin-top:84px}
+@media(max-width:1100px){.pnav{margin-left:12px}.pnav button{padding:8px 9px;font-size:13px}.pnav button::after{left:9px;right:9px}.pt-l{display:none}.pt-in{justify-content:flex-end}}
+@media(max-width:900px){.pub-top{display:none}.pub-h .pub-in{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px}.pub-h .ph-btn{padding:0 14px;min-height:40px}}
+@media(max-width:560px){.pub-h .ph-btn,.pub-h [data-act=theme],.pub-h .pmb{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%}}
 </style>
 </head>
 <body>
@@ -2419,7 +2426,7 @@ async function renderPublic() {
   var STEPS = [['1', 'Conoce los proyectos', 'Mira fotos, ubicación en el mapa y precios desde.', 'pfeat', 'Ver proyectos'], ['2', 'Elige tu lote', 'Toca un lote en el plano del proyecto o en «Ver proyecto».', 'pfeat', 'Ver lotes'],
     calOn ? ['3', 'Agenda tu visita', 'Elige el día y la hora para conocer el terreno.', 'pcal', 'Agendar visita'] : ['3', 'Consulta con un asesor', 'Resolvemos tus dudas y te acompañamos a ver el terreno.', 'pcontact', 'Contactar'],
     ['4', 'Separa y compra', 'Separas tu lote, pagas con voucher validado y firmas tu contrato.', 'pcontact', 'Hablar con un asesor']];
-  app.innerHTML = '<header class="pub-h"><div class="pub-in"><div class="logo">' + brandHtml() + '</div>' +
+  app.innerHTML = pubTopBar() + '<header class="pub-h"><div class="pub-in"><div class="logo">' + brandHtml() + '</div>' +
     '<nav class="pnav" aria-label="Secciones">' + navBtns() + '</nav><span class="grow"></span>' +
     '<button class="btn btn-sm btn-ghost" data-act="theme" title="Modo claro/oscuro" aria-label="Modo claro/oscuro">🌓</button>' + (S.user ? '<button class="btn btn-sm btn-primary ph-btn" data-act="gopanel" aria-label="Mi panel">📊 <span class="lbl">Mi panel</span></button>' : '<button class="btn btn-sm btn-primary ph-btn" data-act="login" aria-label="Ingresar">👤 <span class="lbl">Ingresar</span></button>') +
     '<button type="button" class="btn btn-sm pmb" data-act="pmenu" aria-label="Abrir menú" aria-expanded="false">☰</button></div><nav class="pmn hide" aria-label="Menú">' + navBtns() + '</nav></header>' +
@@ -2453,6 +2460,15 @@ async function renderPublic() {
 }
 /* Menú móvil y resaltado de la sección visible (el visitante siempre sabe dónde está) */
 ACT.pinfo = function () { var t = document.getElementById('pcal'); if (PUB.cal && PUB.cal.setMode) PUB.cal.setMode('info'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); else { t = document.getElementById('pcontact'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+/* Barra superior institucional de la página pública: dirección, teléfono, correo y redes (de Configuración) */
+function pubTopBar() {
+  var c = S.cfg || {}, e = c.emp || {}, soc = [['fb', 'facebook'], ['ig', 'instagram'], ['tt', 'tiktok'], ['yt', 'youtube']].filter(function (x) { return e[x[0]]; });
+  var l = e.dir ? '<span>' + ico('pin') + esc(e.dir) + '</span>' : (c.slogan ? '<span>' + esc(c.slogan) + '</span>' : '');
+  var r = (e.tel ? '<a href="tel:' + esc(String(e.tel).replace(/[^\d+]/g, '')) + '" data-keep>' + ico('phone') + esc(e.tel) + '</a>' : '') + (e.mail ? '<a href="mailto:' + esc(e.mail) + '" data-keep>' + ico('mail') + esc(e.mail) + '</a>' : '') +
+    (e.libro ? '<a href="' + esc(e.libro) + '" target="_blank" rel="noopener" data-keep>' + ico('file') + 'Libro de reclamaciones</a>' : '') +
+    (soc.length ? '<span class="pt-soc">' + soc.map(function (x) { return '<a href="' + esc(e[x[0]]) + '" target="_blank" rel="noopener" data-keep aria-label="' + x[1] + '">' + ico(x[1]) + '</a>'; }).join('') + '</span>' : '');
+  return l || r ? '<div class="pub-top"><div class="pt-in"><div class="pt-l">' + l + '</div><div class="pt-r">' + r + '</div></div></div>' : '';
+}
 function pubNavShow(t, on) { $$('.pnav [data-t=' + t + '], .pmn [data-t=' + t + ']').forEach(function (b) { b.classList.toggle('hide', !on); }); }
 ACT.pmenu = function (el) { var m = $('.pmn'); if (!m) return; var open = m.classList.toggle('hide') === false; el.setAttribute('aria-expanded', open ? 'true' : 'false'); el.textContent = open ? '✕' : '☰'; };
 function pubSpy() {
@@ -2477,7 +2493,7 @@ function pcatOpen(open) {
 function pcatLabel() { var t = $('#pcat_tg'); if (!t) return; var open = !$('#pcatb').hidden; $('.pcat-tx b', t).textContent = open ? 'Ocultar lotes' : 'Ver todos los lotes' + (PUB.total ? ' (' + PUB.total + ')' : ''); var sb = $('#pcat_sub'); if (sb) { var dv = (PUB.proyectos || []).reduce(function (a, p) { return a + (Number(p.disponibles) || 0); }, 0); sb.textContent = (dv ? dv + (dv === 1 ? ' disponible' : ' disponibles') + ' · ' : '') + 'con filtros por precio, área y estado'; } }
 ACT.pcattg = function () { var b = $('#pcatb'); if (!b) return; var open = b.hidden; pcatOpen(open); if (!open) { var s = document.getElementById('pcat'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
 ACT.pnav = function (el) { if (el.dataset.t === 'pcat') el = { dataset: { t: 'pfeat' } }; /* los lotes se ven dentro de cada proyecto */ var m = $('.pmn'); if (m && !m.classList.contains('hide')) { m.classList.add('hide'); var mb = $('.pmb'); if (mb) { mb.textContent = '☰'; mb.setAttribute('aria-expanded', 'false'); } } var t = document.getElementById(el.dataset.t); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-ACT.theme = function () { applyTheme(S.theme === 'dark' ? 'light' : 'dark'); if (S.user) { destroyCharts(); route(S.route); } };
+ACT.theme = function () { applyTheme(S.theme === 'dark' ? 'light' : 'dark'); store('themeSel', S.theme); if (S.user) { destroyCharts(); route(S.route); } };
 ACT.gopanel = function () { enterApp(); };
 async function loadLots(reset) {
   if (reset) { PUB.page = 1; PUB.lotes = []; }
@@ -4711,7 +4727,7 @@ function aiRep(box) { CUR = ListView(box, { action: 'aiReportsList', searchPh: '
 
 /* ====================================================================== arranque */
 (async function init() {
-  applyTheme(store('theme') || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  applyTheme(store('themeSel') || 'light'); // por defecto claro; el modo oscuro solo si el usuario lo eligió con el botón 🌓
   try { var b = await api('bootstrap', {}, true); setBrand(b); applyBrand(); document.title = b.empresa; } catch (e) {}
   if (await restoreSession()) enterApp(); else renderPublic();
 })();
