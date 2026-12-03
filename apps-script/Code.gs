@@ -21,6 +21,7 @@ function routes() {
   publicPlan: { roles: 'PUBLIC', fn: apiPublicPlan },
   publicCalendar: { roles: 'PUBLIC', fn: apiPublicCalendar },
   publicCalendarSubmit: { roles: 'PUBLIC', fn: apiPublicCalendarSubmit },
+  publicVisit: { roles: 'PUBLIC', fn: apiPublicVisit },
   // ---- sesión
   logout: { roles: BOTH, fn: apiLogout },
   me: { roles: BOTH, fn: apiMe },
@@ -39,6 +40,7 @@ function routes() {
   bankSave: { roles: [A], fn: apiBankSave },
   auditList: { roles: [A], fn: apiAuditList },
   notificationsList: { roles: [A], fn: apiNotificationsList },
+  visitsStats: { roles: [A], fn: apiVisitsStats },
   // ---- proyectos, lotes, multimedia
   projectsList: { roles: BOTH, fn: apiProjectsList },
   projectsLite: { roles: BOTH, fn: apiProjectsLite },
