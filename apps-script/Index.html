@@ -1443,6 +1443,8 @@ body.pub{overflow-x:clip} /* «clip» recorta igual que «hidden» pero deja fun
 .md-pub .pd-hero:has(>.pd-cap)>.pd-cap .pd-tags{margin:0;order:3;margin-left:auto}
 .md-pub .pd-hero:has(>.pd-cap)>.pd-cap .pd-tags span{font-size:11px;padding:4px 10px}
 @media(max-width:960px){.md-pub .pd-hero:has(>.pd-cap){--phh:min(46vh,380px)}.md-pub .pd-hero:has(>.pd-cap)>.pd-cap{padding:10px 16px 11px}.md-pub .pd-hero:has(>.pd-cap)>.pd-cap h2{font-size:18px}.md-pub .pd-hero:has(>.pd-cap)>.pd-cap .pd-tags{margin-left:0}}
+/* ===== Celular: la ficha pública (proyecto/lote) se puede deslizar con el dedo */
+@media(max-width:900px){.md.md-pub{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}
 </style>
 </head>
 <body>
