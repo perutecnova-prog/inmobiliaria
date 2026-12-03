@@ -2282,7 +2282,7 @@ var SUNARP_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANkAAAB4CAMAAAB
 function bannerHtml(calOn) {
   var c = S.cfg || {}, bn = c.banner || {}, e = c.emp || {}, soc = [['fb', 'facebook'], ['ig', 'instagram'], ['tt', 'tiktok'], ['yt', 'youtube']].filter(function (x) { return e[x[0]]; });
   var qt = String(bn.qrTexto || 'ESCRÍBENOS AHORA').trim().split(/\s+/), qLast = qt.length > 1 ? qt.pop() : '', web = (location.hostname && !/script\.google|googleusercontent/.test(location.hostname)) ? location.hostname : '';
-  var contact = e.tel || e.mail || web;
+  var contact = e.tel || e.mail; // ya no se muestra la dirección de la página (vercel.app) en el banner
   return '<section class="bnr" id="ptop"><div class="bnr-in' + (bn.persona ? ' has-p' : '') + '" data-noico>' +
     bannerBgHtml(bn) + bannerVidHtml(bn) + '<div class="bnr-veil"></div>' +
     '<div class="bnr-txt"><div class="bnr-top">' + (c.slogan ? '<span class="bnr-kick"><i>' + ico('home') + '</i>' + esc(c.slogan) + '</span>' : '') + '<span class="bnr-sun" title="Lotes inscritos en SUNARP"><small>Inscrito en</small><img src="' + SUNARP_LOGO + '" alt="SUNARP" width="72" height="40"></span><span class="bnr-sun bnr-tit" title="Cada lote con su propia partida"><i>' + ico('file-check') + '</i><span><small>Título</small><b>Independizado</b></span></span></div>' +
