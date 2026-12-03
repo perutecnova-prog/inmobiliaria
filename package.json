@@ -7,5 +7,7 @@
     "push:gas": "clasp push",
     "deploy:gas": "clasp deploy"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": "22.x"
+  }
 }
