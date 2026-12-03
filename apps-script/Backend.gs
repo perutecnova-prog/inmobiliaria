@@ -127,6 +127,8 @@ function bannerInfo(d) {
   } catch (e) {}
   return { l1: str(cfg('BANNER_LINEA1', d.BANNER_LINEA1), 40), l2: str(cfg('BANNER_LINEA2', d.BANNER_LINEA2), 40), l3: str(cfg('BANNER_LINEA3', d.BANNER_LINEA3), 40), texto: str(cfg('BANNER_TEXTO', d.BANNER_TEXTO), 300),
     fondo: u('BANNER_FONDO_URL'),
+    sellos: (function () { var act = readAll('PROYECTOS').filter(function (x) { return x.ESTADO === 'ACTIVO'; }); return { sunarp: act.some(function (x) { return x.SUNARP === 'SI'; }), indep: act.some(function (x) { return x.TITULO_INDEPENDIZADO === 'SI'; }) }; })(),
+    historia: (function () { var v = str(cfg('HISTORIA_VIDEO_URL', ''), 800); try { v = normVideoLink(v); } catch (e) { return null; } if (!/^https:\/\/[^\s]+$/i.test(v)) return null; var y = ytId(v); return { yt: y || '', src: y ? '' : v, texto: str(cfg('HISTORIA_TEXTO', 'Mira el terreno'), 40) || 'Mira el terreno' }; })(),
     fondos: (function () { var out = [], f = u('BANNER_FONDO_URL'); if (f) out.push(f); String(cfg('BANNER_FONDOS', '')).split(/\r?\n/).forEach(function (x) { x = x.trim(); if (!x) return; try { x = normImgLink(x); } catch (e) { return; } if (/^https:\/\/[^\s]+$/i.test(x) && out.indexOf(x) < 0 && out.length < 13) out.push(x); }); return out; })(),
     efecto: BANNER_FX.indexOf(cfg('BANNER_TRANSICION', 'KENBURNS')) >= 0 ? cfg('BANNER_TRANSICION', 'KENBURNS') : 'KENBURNS',
     intervalo: Math.min(20, Math.max(3, Math.round(num(cfg('BANNER_INTERVALO', '6'))) || 6)),
@@ -215,7 +217,7 @@ function publicProject(pr, media, lots) {
   var prices = inC.map(function (l) { return num(l.PRECIO); }), m2 = inC.filter(function (l) { return num(l.AREA_M2) > 0; }).map(function (l) { return num(l.PRECIO) / num(l.AREA_M2); });
   return {
     id: pr.ID_PROYECTO, nombre: pr.NOMBRE, descripcion: pr.DESCRIPCION, direccion: pr.DIRECCION, departamento: pr.DEPARTAMENTO, provincia: pr.PROVINCIA, distrito: pr.DISTRITO,
-    lat: pr.LATITUD, lng: pr.LONGITUD, destacado: pr.DESTACADO === 'SI', media: ms,
+    lat: pr.LATITUD, lng: pr.LONGITUD, destacado: pr.DESTACADO === 'SI', media: ms, sunarp: pr.SUNARP === 'SI', indep: pr.TITULO_INDEPENDIZADO === 'SI', partida: pr.SUNARP === 'SI' ? String(pr.PARTIDA_REGISTRAL || '') : '',
     totalLotes: av.length, disponibles: av.filter(function (l) { return l.ESTADO === 'DISPONIBLE'; }).length,
     desde: prices.length ? Math.min.apply(null, prices) : null, moneda: mon, desdeM2: m2.length ? Math.round(Math.min.apply(null, m2) * 100) / 100 : null, contacto: contactLinks(null, pr)
   };
@@ -229,7 +231,7 @@ function publicPlanIndex() {
 function publicLot(l, pr, media, pidx) {
   var pp = pidx && pidx[l.ID_PROYECTO], poly = pp && pp.polys[l.ID_LOTE];
   return {
-    plano: poly ? { img: pp.img, w: pp.w, h: pp.h, poly: poly } : null,
+    plano: poly ? { img: pp.img, w: pp.w, h: pp.h, poly: poly } : null, sunarp: !!(pr && pr.SUNARP === 'SI'), indep: !!(pr && pr.TITULO_INDEPENDIZADO === 'SI'),
     id: l.ID_LOTE, idProyecto: l.ID_PROYECTO, proyecto: pr ? pr.NOMBRE : '', codigo: l.CODIGO_LOTE, manzana: l.MANZANA, numero: l.NUMERO, area: num(l.AREA_M2),
     precio: num(l.PRECIO), precioCuotas: num(l.PRECIO_CUOTAS) > 0 ? num(l.PRECIO_CUOTAS) : null, negociable: l.PRECIO_NEGOCIABLE === 'SI', moneda: l.MONEDA, descripcion: l.DESCRIPCION, lat: l.LATITUD || (pr && pr.LATITUD), lng: l.LONGITUD || (pr && pr.LONGITUD),
     estado: l.ESTADO, media: media['LOTE|' + l.ID_LOTE] || [], contacto: contactLinks(l, pr)
@@ -363,10 +365,14 @@ function apiProjectsList(user, p) {
   return r;
 }
 function geo(v, min, max, label) { if (v === '' || v === null || v === undefined) return ''; var n = num(v); if (n < min || n > max) throw new Error(label + ' fuera de rango'); return n; }
+// Sellos legales del proyecto (registrado en SUNARP, título independizado, partida): columnas nuevas si no existen
+function projEnsure() { var h = headers('PROYECTOS'); if (h.indexOf('SUNARP') < 0 || h.indexOf('TITULO_INDEPENDIZADO') < 0 || h.indexOf('PARTIDA_REGISTRAL') < 0) initSheets(); }
 function apiProjectSave(user, p) {
+  projEnsure();
   var id = str(p.ID_PROYECTO, 40);
   var d = { NOMBRE: reqStr(p.NOMBRE, 'Nombre', 120), DESCRIPCION: str(p.DESCRIPCION, 3000), DIRECCION: str(p.DIRECCION, 200), DEPARTAMENTO: str(p.DEPARTAMENTO, 60), PROVINCIA: str(p.PROVINCIA, 60), DISTRITO: str(p.DISTRITO, 60),
-    LATITUD: geo(p.LATITUD, -90, 90, 'Latitud'), LONGITUD: geo(p.LONGITUD, -180, 180, 'Longitud'), DESTACADO: yn(p.DESTACADO), ID_VENDEDOR_ASIGNADO: str(p.ID_VENDEDOR_ASIGNADO, 40) };
+    LATITUD: geo(p.LATITUD, -90, 90, 'Latitud'), LONGITUD: geo(p.LONGITUD, -180, 180, 'Longitud'), DESTACADO: yn(p.DESTACADO), ID_VENDEDOR_ASIGNADO: str(p.ID_VENDEDOR_ASIGNADO, 40),
+    SUNARP: yn(p.SUNARP), TITULO_INDEPENDIZADO: yn(p.TITULO_INDEPENDIZADO), PARTIDA_REGISTRAL: str(p.PARTIDA_REGISTRAL, 40) };
   if (d.ID_VENDEDOR_ASIGNADO) activeSeller(d.ID_VENDEDOR_ASIGNADO);
   return withLock(function () {
     if (id) { if (!findOne('PROYECTOS', 'ID_PROYECTO', id)) throw new Error('Proyecto no encontrado'); var u = updateObj('PROYECTOS', 'ID_PROYECTO', id, d); audit(user, 'PROYECTO_EDITAR', 'PROYECTO', id, d.NOMBRE); return stripRow(u); }
@@ -648,7 +654,9 @@ function apiConfigSave(user, p) {
     if (k === 'BANNER_TRANSICION') v = oneOf(v || 'KENBURNS', BANNER_FX, 'Efecto del carrusel');
     if (k === 'BANNER_INTERVALO' && !(num(v) >= 3 && num(v) <= 20)) throw new Error('El tiempo de cada imagen debe estar entre 3 y 20 segundos');
     if (k === 'LOGO_URL' || k === 'LOGIN_FONDO_URL' || k === 'BANNER_FONDO_URL' || k === 'BANNER_PERSONA_URL') v = normImgLink(v);
-    if (k === 'BANNER_VIDEO_URL') v = normVideoLink(v);
+    if (k === 'BANNER_VIDEO_URL' || k === 'HISTORIA_VIDEO_URL') v = normVideoLink(v);
+    if (k === 'HISTORIA_VIDEO_URL' && v) validUrl(v);
+    if (k === 'HISTORIA_TEXTO') v = str(v, 40);
     if ((k === 'LOGO_URL' || k === 'LOGIN_FONDO_URL' || k === 'BANNER_FONDO_URL' || k === 'BANNER_PERSONA_URL' || k === 'BANNER_VIDEO_URL' || k === 'BANNER_QR_URL') && v) validUrl(v);
     if (k === 'COLOR_PRINCIPAL' && !/^#[0-9a-fA-F]{6}$/.test(v)) throw new Error('Color inválido (use formato #RRGGBB)');
     if (k === 'LOGIN_DESENFOQUE' && !(num(v) >= 0 && num(v) <= 30)) throw new Error('El desenfoque debe estar entre 0 y 30');
@@ -2231,3 +2239,41 @@ function calCfg() {
   return { hi: h0, hf: h1, dur: dur, dias: dias.length ? dias : [0, 1, 2, 3, 4, 5, 6] };
 }
 function calDow(s) { var p = s.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay(); }
+
+// ================================================================= contador de visitas (visitantes únicos por país)
+// Cada navegador envía un identificador anónimo aleatorio (no se guarda la IP ni datos personales).
+// La misma persona cuenta UNA sola vez como visitante; sus regresos solo suman al total de visitas.
+function apiPublicVisit(_u, p) {
+  var vid = String(p.vid || ''); if (!/^[A-Za-z0-9-]{16,64}$/.test(vid)) return { ok: false };
+  var key = sha256Hex('VIS|' + vid).substr(0, 24), cache = CacheService.getScriptCache();
+  if (cache.get('VIS_' + key)) return { ok: true }; // ya contada en las últimas 6 horas
+  cache.put('VIS_' + key, '1', 21600);
+  var cc = String(p.cc || '').toUpperCase(); if (!/^[A-Z]{2}$/.test(cc)) cc = 'ZZ';
+  var pais = cc === 'ZZ' ? 'Desconocido' : (str(p.pais, 60) || cc), dev = p.movil ? 'MÓVIL' : 'COMPUTADORA', now = nowStr();
+  withLock(function () {
+    var r = findOne('VISITAS', 'ID_VISITANTE', key);
+    if (r) {
+      var up = { ULTIMA_VISITA: now, N_VISITAS: num(r.N_VISITAS) + 1 };
+      if ((r.COD_PAIS === 'ZZ' || !r.COD_PAIS) && cc !== 'ZZ') { up.COD_PAIS = cc; up.PAIS = pais; }
+      updateObj('VISITAS', 'ID_VISITANTE', key, up);
+    } else appendObj('VISITAS', { ID_VISITANTE: key, COD_PAIS: cc, PAIS: pais, DISPOSITIVO: dev, PRIMERA_VISITA: now, ULTIMA_VISITA: now, N_VISITAS: 1 });
+  });
+  return { ok: true };
+}
+function apiVisitsStats(user) {
+  var rows = readAll('VISITAS'), hoy = todayStr(), d7 = dateFromNow(-6).substr(0, 10), d30 = dateFromNow(-29).substr(0, 10), paises = {}, dias = [], i;
+  for (i = 13; i >= 0; i--) dias.push({ d: dateFromNow(-i).substr(0, 10), n: 0 });
+  var di = {}; dias.forEach(function (x, k) { di[x.d] = k; });
+  var out = { unicos: rows.length, visitasTotales: 0, nuevosHoy: 0, activosHoy: 0, nuevos7: 0, nuevos30: 0, movil: 0 };
+  rows.forEach(function (r) {
+    var f = String(r.PRIMERA_VISITA).substr(0, 10), u = String(r.ULTIMA_VISITA).substr(0, 10), cc = r.COD_PAIS || 'ZZ';
+    out.visitasTotales += num(r.N_VISITAS) || 1;
+    if (f === hoy) out.nuevosHoy++; if (u === hoy) out.activosHoy++; if (f >= d7) out.nuevos7++; if (f >= d30) out.nuevos30++;
+    if (r.DISPOSITIVO === 'MÓVIL') out.movil++;
+    if (di[f] !== undefined) dias[di[f]].n++;
+    var pa = paises[cc] = paises[cc] || { cc: cc, pais: r.PAIS || cc, n: 0 }; pa.n++;
+  });
+  out.paises = Object.keys(paises).map(function (k) { return paises[k]; }).sort(function (a, b) { return b.n - a.n; });
+  out.dias = dias;
+  return out;
+}
