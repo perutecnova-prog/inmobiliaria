@@ -2219,8 +2219,7 @@ function apiPublicCalendarSubmit(_u, p) {
     if (sellerId) logActivity(sellerId, 'CONSULTA', 'Visita elegida desde la página pública: ' + nombre + ' (' + tel + ') · ' + fecha + ' ' + hor, { proj: idp }, { origen: 'AUTOMATICO', key: 'CALSOL|' + d.ID_EVENTO });
   } catch (x) {}
   audit(null, 'CALENDARIO_SOLICITUD', 'CALENDARIO', d.ID_EVENTO, fecha + ' · ' + hor + ' · ' + nombre);
-  // Vendedores a avisar: el elegido por el cliente; si no eligió, el asignado al proyecto; si no hay, TODOS los vendedores activos.
-  var avisar = sellerId ? [sellerId] : readAll('USUARIOS').filter(function (u) { return u.ROL === 'VENDEDOR' && u.ESTADO === 'ACTIVO'; }).map(function (u) { return u.ID_USUARIO; });
+  var avisar = readAll('USUARIOS').filter(function (u) { return u.ROL === 'VENDEDOR' && u.ESTADO === 'ACTIVO'; }).map(function (u) { return u.ID_USUARIO; }); // se avisa a TODOS los vendedores activos (el asesor elegido figura en el correo)
   notifyEvent('SOLICITUD_FECHA', d.ID_EVENTO, 'CALENDARIO', avisar, '🔔 Nueva visita solicitada - ' + fecha + ' ' + hor,
     '<p>Un visitante eligió una fecha en el calendario de la página pública. Quedó como <b>Por confirmar</b>.</p><p>Fecha: <b>' + esc(fecha) + '</b><br>Horario: ' + esc(hor) + (pr ? '<br>Proyecto: ' + esc(pr.NOMBRE) : '') + (ase ? '<br>Asesor elegido por el cliente: <b>' + esc(ase.NOMBRE_COMPLETO) + '</b>' : (sellerId ? '<br>Asesor asignado: <b>' + esc(sellerName(sellerId)) + '</b>' : '')) + '<br>Nombre: ' + esc(nombre) + '<br>Teléfono: ' + esc(tel) + (mail ? '<br>Correo: ' + esc(mail) : '') + (msg ? '<br>Mensaje: ' + esc(msg) : '') + '</p><p>Confírmela o recházela desde el panel: menú <b>Calendario</b>.</p>' + (publicUrl() ? '<p><a href="' + esc(publicUrl()) + '" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#1f3a5f;color:#fff;text-decoration:none;font-weight:bold">Entrar al sistema para confirmar</a></p>' : ''), { empresa: true });
   var enviado = false;
