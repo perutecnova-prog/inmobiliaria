@@ -1434,6 +1434,15 @@ body.pub{overflow-x:clip} /* «clip» recorta igual que «hidden» pero deja fun
 .md-pub .pd-hero.none:has(>.pd-cap){--phh:min(26vh,200px)}
 .md-pub .pd-hero.none:has(>.pd-cap)>svg{position:absolute;left:50%;top:calc(var(--phh) / 2);margin:0;transform:translate(-50%,-50%)}
 @media(max-width:960px){.md-pub .pd-hero:has(>.pd-cap){--phh:min(42vh,340px)}.md-pub .pd-hero:has(>.pd-cap)>.pd-cap{padding:16px 20px 18px}}
+/* ===== Ficha pública: franja de título compacta y foto más grande (se ve completa, sin recortes) */
+.md-pub .pd-hero:has(>.pd-cap){--phh:min(64vh,580px)}
+.md-pub .pd-hero:has(>.pd-cap)>.pd-cap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:12px 28px 13px}
+.md-pub .pd-hero:has(>.pd-cap)>.pd-cap small{display:none}
+.md-pub .pd-hero:has(>.pd-cap)>.pd-cap h2{font-size:22px;line-height:1.2;letter-spacing:-.01em;order:1}
+.md-pub .pd-hero:has(>.pd-cap)>.pd-cap p{margin:0;font-size:13px;order:2}.md-pub .pd-hero:has(>.pd-cap)>.pd-cap p svg{width:14px;height:14px}
+.md-pub .pd-hero:has(>.pd-cap)>.pd-cap .pd-tags{margin:0;order:3;margin-left:auto}
+.md-pub .pd-hero:has(>.pd-cap)>.pd-cap .pd-tags span{font-size:11px;padding:4px 10px}
+@media(max-width:960px){.md-pub .pd-hero:has(>.pd-cap){--phh:min(46vh,380px)}.md-pub .pd-hero:has(>.pd-cap)>.pd-cap{padding:10px 16px 11px}.md-pub .pd-hero:has(>.pd-cap)>.pd-cap h2{font-size:18px}.md-pub .pd-hero:has(>.pd-cap)>.pd-cap .pd-tags{margin-left:0}}
 </style>
 </head>
 <body>
@@ -2853,10 +2862,16 @@ function pdBindForm(m, extra) {
     catch (x) { er.textContent = x.message; bt.disabled = false; }
   };
 }
+/* Ajusta el alto de la foto principal de la ficha a la proporción real de la imagen (se ve completa, sin franjas) */
+function pdFitHero(root) {
+  var h = $('.pd-hero', root), i = h && h.querySelector(':scope > .pd-s > i'); if (!h || !h.querySelector(':scope > .pd-cap') || !i) return;
+  var m = String(i.style.backgroundImage || '').match(/url\(["']?(.*?)["']?\)$/); if (!m) return;
+  var im = new Image(); im.onload = function () { var w = h.clientWidth, r = im.naturalWidth / im.naturalHeight; if (!w || !r) return; h.style.setProperty('--phh', Math.round(Math.max(120, Math.min(w / r, window.innerHeight * 0.64))) + 'px'); }; im.src = m[1];
+}
 function pdOpen(title, html) {
   var m = modal({ title: title, body: '<div class="pd" tabindex="-1">' + html + '</div>', size: 'xl', cls: 'md-pub' });
   var x = document.createElement('button'); x.type = 'button'; x.className = 'pd-x'; x.setAttribute('aria-label', 'Cerrar'); x.innerHTML = ico('x'); x.onclick = m.close; $('.md', m.el).appendChild(x);
-  pdInit(m.el); attachHls(m.el); var pd = $('.pd', m.el); try { pd.focus({ preventScroll: true }); } catch (e) {}
+  pdInit(m.el); attachHls(m.el); try { pdFitHero(m.el); } catch (e) {} var pd = $('.pd', m.el); try { pd.focus({ preventScroll: true }); } catch (e) {}
   return m;
 }
 ACT.pdavail = function (el) { // cierra la ficha del lote y abre el proyecto, con su plano y su lista de lotes
