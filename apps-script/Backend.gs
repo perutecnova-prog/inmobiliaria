@@ -93,10 +93,24 @@ function apiLogin(_u, p) {
   var token = createSession(u);
   try { updateObj('USUARIOS', 'ID_USUARIO', u.ID_USUARIO, { ULTIMO_ACCESO: nowStr() }); } catch (e) {}
   audit(u, 'LOGIN', 'USUARIO', u.ID_USUARIO, '');
-  return { token: token, user: safeUser(u), mustChange: u.DEBE_CAMBIAR_CLAVE === 'SI' };
+  return { token: token, user: safeUser(u), mustChange: u.DEBE_CAMBIAR_CLAVE === 'SI', aviso: avisoInfo('PERSONAL') };
 }
 function apiLogout(user, p, token) { destroySession(token); return true; }
-function apiMe(user) { return { user: safeUser(user) }; }
+function apiMe(user) { return { user: safeUser(user), aviso: avisoInfo('PERSONAL') }; }
+// Aviso o anuncio del administrador (descuentos, feriados, campañas). quien: 'PUBLICO' (página web) o 'PERSONAL' (dentro del sistema).
+// Solo se envía a quien corresponde y dentro de las fechas indicadas: un aviso para el personal nunca llega a la página pública.
+function avisoInfo(quien) {
+  try {
+    if (cfg('AVISO_ACTIVO', 'NO') !== 'SI') return null;
+    var t = str(cfg('AVISO_TEXTO', ''), 200); if (!t) return null;
+    var para = cfg('AVISO_PARA', 'PUBLICO'); if (para !== 'TODOS' && para !== quien) return null;
+    var hoy = todayStr(), de = str(cfg('AVISO_DESDE', ''), 10), ha = str(cfg('AVISO_HASTA', ''), 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(de) && hoy < de) return null;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(ha) && hoy > ha) return null;
+    var en = str(cfg('AVISO_ENLACE', ''), 600); if (!/^https:\/\/[^\s]+$/i.test(en)) en = '';
+    return { texto: t, boton: en ? (str(cfg('AVISO_BOTON', ''), 30) || 'Ver más') : '', enlace: en, id: sha256Hex(t + '|' + en).substr(0, 12) };
+  } catch (e) { return null; }
+}
 function apiChangePassword(user, p, token) {
   var cur = String(p.actual || ''), nw = String(p.nueva || '');
   if (!safeEq(hashPwd(cur, user.SALT), user.PASSWORD_HASH)) throw new Error('La contraseña actual no es correcta');
@@ -114,7 +128,7 @@ function apiBootstrap() {
     empresa: cfg('NOMBRE_EMPRESA', 'Inmobiliaria'), logo: cfg('LOGO_URL'), pie: cfg('FRASE_PIE'),
     slogan: cfg('SLOGAN_SISTEMA', d.SLOGAN_SISTEMA), titulo: cfg('LOGIN_TITULO', d.LOGIN_TITULO), sub: cfg('LOGIN_SUBTITULO', d.LOGIN_SUBTITULO),
     lema: cfg('LOGIN_LEMA', d.LOGIN_LEMA), desc: cfg('LOGIN_DESCRIPCION', d.LOGIN_DESCRIPCION), fondo: cfg('LOGIN_FONDO_URL'), blur: blur, color: color,
-    emp: companyInfo(), pub: pubColors(), banner: bannerInfo(d), ubic: ubicInfo(d), asesores: readAll('USUARIOS').filter(function (u) { return u.ROL === 'VENDEDOR' && u.ESTADO === 'ACTIVO'; }).map(function (u) { return { id: u.ID_USUARIO, nombre: u.NOMBRE_COMPLETO }; }),
+    emp: companyInfo(), pub: pubColors(), banner: bannerInfo(d), ubic: ubicInfo(d), aviso: avisoInfo('PUBLICO'), asesores: readAll('USUARIOS').filter(function (u) { return u.ROL === 'VENDEDOR' && u.ESTADO === 'ACTIVO'; }).map(function (u) { return { id: u.ID_USUARIO, nombre: u.NOMBRE_COMPLETO }; }),
     cal: { on: cfg('CALENDARIO_PUBLICO', 'SI') !== 'NO', sol: cfg('CALENDARIO_SOLICITUDES', 'SI') !== 'NO', hi: calCfg().hi, hf: calCfg().hf, dur: calCfg().dur, dias: calCfg().dias, titulo: str(cfg('CALENDARIO_TITULO', d.CALENDARIO_TITULO), 120), texto: str(cfg('CALENDARIO_TEXTO', d.CALENDARIO_TEXTO), 300) }
   };
 }
@@ -661,6 +675,14 @@ function apiConfigSave(user, p) {
     if (k === 'LOGO_URL' || k === 'LOGIN_FONDO_URL' || k === 'BANNER_FONDO_URL' || k === 'BANNER_PERSONA_URL' || k === 'UBIC1_IMG_URL' || k === 'UBIC2_IMG_URL') v = normImgLink(v);
     if ((k === 'UBIC1_IMG_URL' || k === 'UBIC2_IMG_URL') && v) validUrl(v);
     if (/^UBIC\d_ETIQUETA$/.test(k)) v = str(v, 30);
+    if (k === 'AVISO_ACTIVO' && v !== 'SI' && v !== 'NO') throw new Error('AVISO ACTIVO debe ser SI o NO');
+    if (k === 'AVISO_PARA') v = oneOf(v || 'PUBLICO', ['PUBLICO', 'PERSONAL', 'TODOS'], 'A quién va dirigido el aviso');
+    if (k === 'AVISO_TEXTO') v = str(v, 200);
+    if (k === 'AVISO_BOTON') v = str(v, 30);
+    if (k === 'AVISO_ENLACE' && v) validUrl(v);
+    if ((k === 'AVISO_DESDE' || k === 'AVISO_HASTA') && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) throw new Error('Fecha del aviso no válida');
+    if (k === 'AVISO_HASTA' && v && vals.AVISO_DESDE && v < String(vals.AVISO_DESDE)) throw new Error('La fecha «hasta» del aviso no puede ser anterior a «desde»');
+    if (k === 'AVISO_ACTIVO' && v === 'SI' && !str(vals.AVISO_TEXTO !== undefined ? vals.AVISO_TEXTO : cfg('AVISO_TEXTO', ''), 200)) throw new Error('Escriba el mensaje del aviso antes de activarlo');
     if (/^UBIC\d_TITULO$/.test(k)) v = str(v, 70);
     if (/^UBIC\d_TEXTO$/.test(k)) v = str(v, 200);
     if (k === 'BANNER_VIDEO_URL' || k === 'HISTORIA_VIDEO_URL') v = normVideoLink(v);
