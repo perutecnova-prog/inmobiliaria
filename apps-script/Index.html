@@ -1470,6 +1470,19 @@ label.lg-chk{align-items:flex-start;line-height:1.45}label.lg-chk input{margin-t
 .lg-doc{font-size:14px;line-height:1.65;color:var(--text);max-height:60vh;overflow:auto;padding-right:4px}.lg-doc h4{margin:16px 0 4px;font-size:14.5px}.lg-doc p{margin:0 0 8px}.lg-doc a{color:var(--primary);font-weight:700}
 @media(max-width:900px){.pf-grid,.pf-grid.n3{grid-template-columns:1fr 1fr;gap:26px}.pf-brand{grid-column:1/-1}}
 @media(max-width:560px){.pf-grid,.pf-grid.n3{grid-template-columns:1fr}.pf-cp{flex-direction:column;align-items:flex-start}.lg-doc{max-height:none}}
+/* ===== Precio del proyecto (tarjeta del catálogo): más llamativo ===== */
+.pc .price.pz{position:relative;margin:4px 0 2px;padding:14px 16px 15px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#f5a524) 15%,var(--card)),color-mix(in srgb,var(--accent,#f5a524) 4%,var(--card)));border:1.5px dashed color-mix(in srgb,var(--accent,#f5a524) 60%,transparent);overflow:hidden}
+.pc .price.pz::after{content:"";position:absolute;right:-26px;top:-26px;width:90px;height:90px;border-radius:50%;background:color-mix(in srgb,var(--accent,#f5a524) 18%,transparent);pointer-events:none}
+.pz-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+.pc .price.pz small{display:inline;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.pz-hot{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,#16a34a 14%,var(--card));color:#15803d;font-size:11.5px;font-weight:800;letter-spacing:0;white-space:nowrap}.pz-hot svg{width:13px;height:13px}
+.pz-hot.hot{background:#fee4e2;color:#b42318;animation:pzp 1.8s ease-in-out infinite}
+[data-theme=dark] .pz-hot{color:#4ade80}[data-theme=dark] .pz-hot.hot{background:rgba(239,68,68,.18);color:#fca5a5}
+@keyframes pzp{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.pz-amt{position:relative;z-index:1;font-size:1.32em;font-weight:900;letter-spacing:-.03em;line-height:1.1;margin-top:4px;color:var(--primary)}
+[data-theme=dark] .pz-amt{color:var(--text)}
+.pc .price.pz .pm2{position:relative;z-index:1;margin-top:10px;background:var(--accent,#f5a524);color:#1b1305;font-weight:700;box-shadow:0 6px 14px -6px color-mix(in srgb,var(--accent,#f5a524) 80%,transparent)}
+.pc .price.pz .pm2 b,.pc .price.pz .pm2 svg{color:#1b1305}
 /* ===== Aviso / anuncio en la barra superior ===== */
 .pub-top.has-av{background:linear-gradient(90deg,var(--primary),var(--primary2,var(--primary)))}
 .pub-top.has-av .pt-l{display:flex!important;flex:1;min-width:0}
@@ -1484,6 +1497,12 @@ label.lg-chk{align-items:flex-start;line-height:1.45}label.lg-chk input{margin-t
 .av-app{display:flex;align-items:center;gap:10px;padding:10px 24px;background:var(--grad,var(--primary));color:#fff}
 .av-app .av-t{font-size:14px}
 .av-prev{border-radius:12px;overflow:hidden;margin-top:6px;display:block!important}.av-prev .pt-in{padding:10px 14px}
+/* En todos los dispositivos el mensaje se desplaza en una sola línea (marquesina); al pasar el mouse o tocarlo se detiene para leerlo */
+.pub-top.has-av .av-t,.av-app .av-t{overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.pub-top.has-av .av-t span,.av-app .av-t span{display:inline-block;padding-left:100%;animation:avm var(--d,14s) linear infinite;will-change:transform}
+.pub-top.has-av .av-t:hover span,.pub-top.has-av .av-t:active span,.av-app .av-t:hover span,.av-app .av-t:active span{animation-play-state:paused}
+@keyframes avm{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.pub-top.has-av .av-t,.av-app .av-t{white-space:normal!important;-webkit-mask-image:none!important;mask-image:none!important}.pub-top.has-av .av-t span,.av-app .av-t span{animation:none!important;padding-left:0!important}}
 @media(max-width:900px){.pub-top.has-av{display:block!important}.pub-top.has-av .pt-r{display:none}.pub-top.has-av .pt-in{padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top))}.av-t{font-size:12.5px}.av-app{padding:9px 14px}}
 /* ===== Dashboard simple ===== */
 .db-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 14px}.db-head h3{font-size:24px;font-weight:800;margin:0}.db-head p{margin:2px 0 0}
@@ -2073,10 +2092,23 @@ function bindBanner(box) {
 var AVISO_KEYS = ['AVISO_ACTIVO', 'AVISO_TEXTO', 'AVISO_PARA', 'AVISO_BOTON', 'AVISO_ENLACE', 'AVISO_DESDE', 'AVISO_HASTA'];
 function avisoOn(a) { return !!(a && a.texto && store('avx') !== a.id); }
 function avisoBody(a) {
-  return '<span class="av-ic">' + ico('bell') + '</span><div class="av-t">' + esc(a.texto) + '</div>' +
+  return '<span class="av-ic">' + ico('bell') + '</span><div class="av-t"><span style="--d:' + Math.max(9, Math.round(String(a.texto).length * 0.16)) + 's">' + esc(a.texto) + '</span></div>' +
     (a.enlace ? '<a class="av-b" href="' + esc(a.enlace) + '" target="_blank" rel="noopener" data-keep>' + esc(a.boton || 'Ver más') + '</a>' : '') +
     '<button class="av-x" type="button" data-act="avx" data-id="' + esc(a.id || '') + '" title="Cerrar aviso" aria-label="Cerrar aviso">✕</button>';
 }
+// Marquesina del aviso: misma velocidad de lectura en celular, tablet y computadora (la duración depende del recorrido real)
+function avisoSpeed() {
+  $$('.pub-top.has-av .av-t span, .av-app .av-t span').forEach(function (sp) {
+    var w = sp.offsetWidth; if (!w) return;
+    if (sp.dataset.mqw === String(w)) return; sp.dataset.mqw = String(w);
+    sp.style.setProperty('--d', Math.max(8, Math.round(w / 70)) + 's'); // ~70 px por segundo
+  });
+}
+(function () {
+  var t = 0; function q() { if (!t) t = setTimeout(function () { t = 0; avisoSpeed(); }, 120); }
+  try { new MutationObserver(q).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  window.addEventListener('resize', q);
+})();
 function avisoAppHtml() { var a = S.avisoApp; return avisoOn(a) ? '<div class="av-app" data-av>' + avisoBody(a) + '</div>' : ''; }
 ACT.avx = function (el) {
   store('avx', el.dataset.id || '1');
@@ -2925,7 +2957,10 @@ function sellosHtml(o, big) {
 function pubProjCard(p, wide) {
   var loc = [p.distrito, p.provincia, p.departamento].filter(Boolean).join(', ');
   var ov = '<span class="badge b-ok">' + p.disponibles + (Number(p.disponibles) === 1 ? ' disponible' : ' disponibles') + '</span>' + (p.destacado ? '<span class="pc-star">⭐ Destacado</span>' : '');
-  return '<div class="pc' + (wide ? ' wide' : '') + (p.plano ? ' has-plan' : '') + '">' + (p.plano ? '<div class="img pc-plan" data-pplan="' + esc(p.id) + '"><div class="pcp-in"><div class="sk" style="position:absolute;inset:0;margin:0;border-radius:0"></div></div>' + ov + '<button type="button" class="pcp-full" data-act="planfs" data-id="' + esc(p.id) + '">' + ico('maximize') + ' Ver plano completo</button><span class="pcp-hint">' + ico('map') + ' Toca un lote para ver su ficha</span></div>' : carHtml(p.media, 'proj', p.id, ov)) + '<div class="bd"><div class="t">' + esc(p.nombre) + '</div><div class="meta"><span class="mi">📍 ' + esc(loc || 'Ubicación por confirmar') + '</span></div>' + sellosHtml(p) + evChips(p.media, p.lat, p.lng) + (wide && p.descripcion ? '<p class="pc-d">' + esc(p.descripcion.length > 220 ? p.descripcion.slice(0, 217) + '…' : p.descripcion) + '</p>' : '') + (p.desde ? '<div class="price"><small>Lotes desde</small>' + moneyR(p.desde, p.moneda) + (p.desdeM2 ? '<span class="pm2">' + ico('tag') + ' Solo <b>' + moneyR(p.desdeM2, p.moneda) + '</b> por m²</span>' : '') + '</div>' : '') + '<div class="row"><button class="btn btn-sm btn-primary" data-act="proj" data-id="' + esc(p.id) + '">Ver proyecto →</button>' + waBtn(p.contacto, 'CONTACTAR', '💬 WhatsApp', { proj: p.id }) + '</div></div></div>';
+  return '<div class="pc' + (wide ? ' wide' : '') + (p.plano ? ' has-plan' : '') + '">' + (p.plano ? '<div class="img pc-plan" data-pplan="' + esc(p.id) + '"><div class="pcp-in"><div class="sk" style="position:absolute;inset:0;margin:0;border-radius:0"></div></div>' + ov + '<button type="button" class="pcp-full" data-act="planfs" data-id="' + esc(p.id) + '">' + ico('maximize') + ' Ver plano completo</button><span class="pcp-hint">' + ico('map') + ' Toca un lote para ver su ficha</span></div>' : carHtml(p.media, 'proj', p.id, ov)) + '<div class="bd"><div class="t">' + esc(p.nombre) + '</div><div class="meta"><span class="mi">📍 ' + esc(loc || 'Ubicación por confirmar') + '</span></div>' + sellosHtml(p) + evChips(p.media, p.lat, p.lng) + (wide && p.descripcion ? '<p class="pc-d">' + esc(p.descripcion.length > 220 ? p.descripcion.slice(0, 217) + '…' : p.descripcion) + '</p>' : '') + (p.desde ? (function () { // bloque de precio llamativo (solo datos reales: precio desde, por m² y lotes disponibles)
+    var nd = Number(p.disponibles) || 0, hot = nd > 0 ? (nd <= 5 ? '<span class="pz-hot hot">🔥 ¡Últimos ' + nd + (nd === 1 ? ' lote' : ' lotes') + '!</span>' : '<span class="pz-hot">' + ico('check-circle') + ' ' + nd + ' disponibles</span>') : '';
+    return '<div class="price pz"><div class="pz-h"><small>Lotes desde</small>' + hot + '</div><div class="pz-amt">' + moneyR(p.desde, p.moneda) + '</div>' + (p.desdeM2 ? '<span class="pm2">' + ico('tag') + ' Solo <b>' + moneyR(p.desdeM2, p.moneda) + '</b> por m²</span>' : '') + '</div>';
+  })() : '') + '<div class="row"><button class="btn btn-sm btn-primary" data-act="proj" data-id="' + esc(p.id) + '">Ver proyecto →</button>' + waBtn(p.contacto, 'CONTACTAR', '💬 WhatsApp', { proj: p.id }) + '</div></div></div>';
 }
 function drawFeatured() {
   var all = PUB.proyectos.slice(), fe = all.filter(function (p) { return p.destacado; }), rest = all.filter(function (p) { return !p.destacado; });
