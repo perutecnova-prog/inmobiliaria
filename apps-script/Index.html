@@ -4642,7 +4642,7 @@ async function trackVisit() {
   try {
     if (S.user || S.token) return; // el personal del sistema no se cuenta
     var vid = store('vid'); if (!vid) { vid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)); store('vid', vid); }
-    var day = todayISO(); if (store('vidDay') === day) return; // ya se registró hoy desde este navegador
+    var day = today(); if (store('vidDay') === day) return; // ya se registró hoy desde este navegador
     var cc = '';
     try { var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, 3500); var r = await fetch('https://get.geojs.io/v1/ip/country.json', { signal: ctl.signal }); clearTimeout(tm); var j = await r.json(); cc = String(j.country || '').toUpperCase(); } catch (e) {}
     if (!/^[A-Z]{2}$/.test(cc)) { var m = String(navigator.language || '').match(/-([A-Za-z]{2})$/); cc = m ? m[1].toUpperCase() : ''; }
