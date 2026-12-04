@@ -1047,6 +1047,8 @@ body.modal-open{overflow:hidden}
 .pd-nav:hover{transform:scale(1.08);background:#fff}.pd-nav svg{width:20px;height:20px}.pd-prev{left:18px}.pd-next{right:18px}
 .pd-cnt{position:absolute;z-index:4;top:18px;left:18px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:rgba(5,10,20,.55);color:#fff;font-size:12px;font-weight:700;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .pd-cnt svg{width:14px;height:14px}
+/* Celular: botones más pequeños sobre la foto para que no tapen la imagen; con una sola foto no hace falta el contador «1 / 1» */
+@media(max-width:560px){.pd-x{top:8px;right:8px;width:32px;height:32px;box-shadow:0 4px 12px rgba(0,0,0,.25)}.pd-x svg{width:15px;height:15px}.pd-cnt{top:8px;left:8px;padding:3px 8px;font-size:10.5px;gap:4px}.pd-cnt svg{width:11px;height:11px}.pd-hero[data-n="1"] .pd-cnt{display:none}}
 .pd-zb{position:absolute;z-index:4;top:18px;right:70px;height:32px;padding:0 12px;border-radius:99px;border:0;background:rgba(5,10,20,.55);color:#fff;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .pd-zb svg{width:14px;height:14px}
 .pd-th{display:flex;gap:8px;padding:12px 32px;overflow-x:auto;background:var(--soft);scrollbar-width:thin}
@@ -3228,7 +3230,12 @@ function pdBindForm(m, extra) {
 function pdFitHero(root) {
   var h = $('.pd-hero', root), i = h && h.querySelector(':scope > .pd-s > i'); if (!h || !h.querySelector(':scope > .pd-cap') || !i) return;
   var m = String(i.style.backgroundImage || '').match(/url\(["']?(.*?)["']?\)$/); if (!m) return;
-  var im = new Image(); im.onload = function () { var w = h.clientWidth, r = im.naturalWidth / im.naturalHeight; if (!w || !r) return; h.style.setProperty('--phh', Math.round(Math.max(120, Math.min(w / r, window.innerHeight * 0.64))) + 'px'); }; im.src = m[1];
+  // Alto exacto según la proporción de la imagen: así encaja completa en cualquier ancho (sin franjas ni recortes).
+  // Solo si la imagen es muy alta se limita al 64 % de la pantalla. Se recalcula al girar el celular o cambiar el tamaño.
+  var im = new Image();
+  function fit() { if (!h.isConnected) { window.removeEventListener('resize', onR); return; } var w = h.clientWidth, r = im.naturalWidth / im.naturalHeight; if (!w || !r) return; h.style.setProperty('--phh', Math.round(Math.max(60, Math.min(w / r, window.innerHeight * 0.64))) + 'px'); var pi = h.querySelector(':scope > .pd-s > i'); if (pi && pi.dataset.ar) fitSet(pi); }
+  var t = 0; function onR() { clearTimeout(t); t = setTimeout(fit, 150); }
+  im.onload = function () { fit(); window.addEventListener('resize', onR); }; im.src = m[1];
 }
 function pdOpen(title, html) {
   var m = modal({ title: title, body: '<div class="pd" tabindex="-1">' + html + '</div>', size: 'xl', cls: 'md-pub' });
