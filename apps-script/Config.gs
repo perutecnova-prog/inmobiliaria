@@ -120,7 +120,15 @@ var DEFAULT_CONFIG = [
   ['CALENDARIO_HORA_INICIO', '09:00', 'Calendario: hora de inicio de atención (HH:MM)'],
   ['CALENDARIO_HORA_FIN', '18:00', 'Calendario: hora de fin de atención (HH:MM)'],
   ['CALENDARIO_DURACION', '60', 'Calendario: duración de cada visita en minutos (15 a 240)'],
-  ['CALENDARIO_DIAS', '1,2,3,4,5,6,0', 'Calendario: días de atención (0=domingo, 1=lunes … 6=sábado)']
+  ['CALENDARIO_DIAS', '1,2,3,4,5,6,0', 'Calendario: días de atención (0=domingo, 1=lunes … 6=sábado)'],
+  ['UBIC1_IMG_URL', '', 'Tarjeta de ubicación 1: imagen (https). Vacío = imagen original'],
+  ['UBIC1_ETIQUETA', 'Todo a la mano', 'Tarjeta de ubicación 1: etiqueta'],
+  ['UBIC1_TITULO', 'Cerca de todo lo que necesitas', 'Tarjeta de ubicación 1: título'],
+  ['UBIC1_TEXTO', 'BCP, BBVA, Interbank, Plaza Vea, MegaPlaza y el mercado a minutos de tu lote.', 'Tarjeta de ubicación 1: texto'],
+  ['UBIC2_IMG_URL', '', 'Tarjeta de ubicación 2: imagen (https). Vacío = imagen original'],
+  ['UBIC2_ETIQUETA', 'Alta revalorización', 'Tarjeta de ubicación 2: etiqueta'],
+  ['UBIC2_TITULO', 'Cerca del Megapuerto de Chancay', 'Tarjeta de ubicación 2: título'],
+  ['UBIC2_TEXTO', 'El gran puerto que está impulsando el crecimiento y la plusvalía de toda la zona.', 'Tarjeta de ubicación 2: texto']
 ];
 
 var DEFAULT_BANKS = ['BCP', 'BBVA', 'Interbank', 'Scotiabank', 'Banco de la Nación', 'Yape', 'Plin', 'BanBif', 'Mibanco', 'Banco Pichincha', 'Banco Falabella', 'Banco Ripley', 'Compartamos Banco', 'Crediscotia', 'Santander', 'Citibank', 'GNB', 'Agrobanco', 'Caja Huancayo', 'Caja Arequipa', 'Caja Piura', 'Caja Cusco', 'Caja Trujillo', 'Caja Sullana', 'Caja Ica', 'Caja Tacna', 'Caja Maynas', 'Caja Metropolitana', 'Otro'];
