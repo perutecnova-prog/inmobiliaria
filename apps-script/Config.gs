@@ -128,7 +128,14 @@ var DEFAULT_CONFIG = [
   ['UBIC2_IMG_URL', '', 'Tarjeta de ubicación 2: imagen (https). Vacío = imagen original'],
   ['UBIC2_ETIQUETA', 'Alta revalorización', 'Tarjeta de ubicación 2: etiqueta'],
   ['UBIC2_TITULO', 'Cerca del Megapuerto de Chancay', 'Tarjeta de ubicación 2: título'],
-  ['UBIC2_TEXTO', 'El gran puerto que está impulsando el crecimiento y la plusvalía de toda la zona.', 'Tarjeta de ubicación 2: texto']
+  ['UBIC2_TEXTO', 'El gran puerto que está impulsando el crecimiento y la plusvalía de toda la zona.', 'Tarjeta de ubicación 2: texto'],
+  ['AVISO_ACTIVO', 'NO', 'Aviso/anuncio: SI = se muestra'],
+  ['AVISO_TEXTO', '', 'Aviso/anuncio: mensaje (ej. ¡Descuento de Navidad!)'],
+  ['AVISO_PARA', 'PUBLICO', 'Aviso/anuncio: PUBLICO (página web), PERSONAL (vendedores y administradores) o TODOS'],
+  ['AVISO_BOTON', '', 'Aviso/anuncio: texto del botón (opcional)'],
+  ['AVISO_ENLACE', '', 'Aviso/anuncio: enlace del botón (https, opcional)'],
+  ['AVISO_DESDE', '', 'Aviso/anuncio: mostrar desde (AAAA-MM-DD, opcional)'],
+  ['AVISO_HASTA', '', 'Aviso/anuncio: mostrar hasta (AAAA-MM-DD, opcional)']
 ];
 
 var DEFAULT_BANKS = ['BCP', 'BBVA', 'Interbank', 'Scotiabank', 'Banco de la Nación', 'Yape', 'Plin', 'BanBif', 'Mibanco', 'Banco Pichincha', 'Banco Falabella', 'Banco Ripley', 'Compartamos Banco', 'Crediscotia', 'Santander', 'Citibank', 'GNB', 'Agrobanco', 'Caja Huancayo', 'Caja Arequipa', 'Caja Piura', 'Caja Cusco', 'Caja Trujillo', 'Caja Sullana', 'Caja Ica', 'Caja Tacna', 'Caja Maynas', 'Caja Metropolitana', 'Otro'];
