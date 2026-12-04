@@ -114,7 +114,7 @@ function apiBootstrap() {
     empresa: cfg('NOMBRE_EMPRESA', 'Inmobiliaria'), logo: cfg('LOGO_URL'), pie: cfg('FRASE_PIE'),
     slogan: cfg('SLOGAN_SISTEMA', d.SLOGAN_SISTEMA), titulo: cfg('LOGIN_TITULO', d.LOGIN_TITULO), sub: cfg('LOGIN_SUBTITULO', d.LOGIN_SUBTITULO),
     lema: cfg('LOGIN_LEMA', d.LOGIN_LEMA), desc: cfg('LOGIN_DESCRIPCION', d.LOGIN_DESCRIPCION), fondo: cfg('LOGIN_FONDO_URL'), blur: blur, color: color,
-    emp: companyInfo(), pub: pubColors(), banner: bannerInfo(d), asesores: readAll('USUARIOS').filter(function (u) { return u.ROL === 'VENDEDOR' && u.ESTADO === 'ACTIVO'; }).map(function (u) { return { id: u.ID_USUARIO, nombre: u.NOMBRE_COMPLETO }; }),
+    emp: companyInfo(), pub: pubColors(), banner: bannerInfo(d), ubic: ubicInfo(d), asesores: readAll('USUARIOS').filter(function (u) { return u.ROL === 'VENDEDOR' && u.ESTADO === 'ACTIVO'; }).map(function (u) { return { id: u.ID_USUARIO, nombre: u.NOMBRE_COMPLETO }; }),
     cal: { on: cfg('CALENDARIO_PUBLICO', 'SI') !== 'NO', sol: cfg('CALENDARIO_SOLICITUDES', 'SI') !== 'NO', hi: calCfg().hi, hf: calCfg().hf, dur: calCfg().dur, dias: calCfg().dias, titulo: str(cfg('CALENDARIO_TITULO', d.CALENDARIO_TITULO), 120), texto: str(cfg('CALENDARIO_TEXTO', d.CALENDARIO_TEXTO), 300) }
   };
 }
@@ -133,6 +133,11 @@ function bannerInfo(d) {
     efecto: BANNER_FX.indexOf(cfg('BANNER_TRANSICION', 'KENBURNS')) >= 0 ? cfg('BANNER_TRANSICION', 'KENBURNS') : 'KENBURNS',
     intervalo: Math.min(20, Math.max(3, Math.round(num(cfg('BANNER_INTERVALO', '6'))) || 6)),
     video: (function () { var v = str(cfg('BANNER_VIDEO_URL', ''), 800); try { v = normVideoLink(v); } catch (e) { return null; } if (!/^https:\/\/[^\s]+$/i.test(v)) return null; var y = ytId(v); return y ? { yt: y } : { src: v }; })(), persona: u('BANNER_PERSONA_URL'), estilo: cfg('BANNER_PERSONA_ESTILO', 'MARCO') === 'RECORTE' ? 'RECORTE' : 'MARCO', pnombre: str(cfg('BANNER_PERSONA_NOMBRE', ''), 60), qrTexto: str(cfg('BANNER_QR_TEXTO', d.BANNER_QR_TEXTO), 40), qr: qr || wa || publicUrl(), wa: !qr && !!wa };
+}
+// Tarjetas de ubicación (debajo del banner): imagen y textos editables por el administrador. Imagen vacía = la original del Index.
+function ubicInfo(d) {
+  function u(k) { var v = str(cfg(k, ''), 800); try { v = normImgLink(v); } catch (e) { return ''; } return /^https:\/\/[^\s]+$/i.test(v) ? v : ''; }
+  return [1, 2].map(function (n) { var p = 'UBIC' + n + '_'; return { img: u(p + 'IMG_URL'), tag: str(cfg(p + 'ETIQUETA', d[p + 'ETIQUETA']), 30), tit: str(cfg(p + 'TITULO', d[p + 'TITULO']), 70), txt: str(cfg(p + 'TEXTO', d[p + 'TEXTO']), 200) }; });
 }
 // Colores de la página pública (validados: si un valor no es #RRGGBB se usa el valor por defecto).
 var PUB_COLOR_DEF = { PUB_COLOR_PRINCIPAL: '#0f2a43', PUB_COLOR_ACENTO: '#f5a524', PUB_COLOR_FONDO: '#f6f7f9', PUB_CAL_LIBRE: '#16a34a', PUB_CAL_RESERVADO: '#dc2626' };
@@ -653,7 +658,11 @@ function apiConfigSave(user, p) {
     if (k === 'BANNER_FONDOS') v = bannerFondosNorm(v);
     if (k === 'BANNER_TRANSICION') v = oneOf(v || 'KENBURNS', BANNER_FX, 'Efecto del carrusel');
     if (k === 'BANNER_INTERVALO' && !(num(v) >= 3 && num(v) <= 20)) throw new Error('El tiempo de cada imagen debe estar entre 3 y 20 segundos');
-    if (k === 'LOGO_URL' || k === 'LOGIN_FONDO_URL' || k === 'BANNER_FONDO_URL' || k === 'BANNER_PERSONA_URL') v = normImgLink(v);
+    if (k === 'LOGO_URL' || k === 'LOGIN_FONDO_URL' || k === 'BANNER_FONDO_URL' || k === 'BANNER_PERSONA_URL' || k === 'UBIC1_IMG_URL' || k === 'UBIC2_IMG_URL') v = normImgLink(v);
+    if ((k === 'UBIC1_IMG_URL' || k === 'UBIC2_IMG_URL') && v) validUrl(v);
+    if (/^UBIC\d_ETIQUETA$/.test(k)) v = str(v, 30);
+    if (/^UBIC\d_TITULO$/.test(k)) v = str(v, 70);
+    if (/^UBIC\d_TEXTO$/.test(k)) v = str(v, 200);
     if (k === 'BANNER_VIDEO_URL' || k === 'HISTORIA_VIDEO_URL') v = normVideoLink(v);
     if (k === 'HISTORIA_VIDEO_URL' && v) validUrl(v);
     if (k === 'HISTORIA_TEXTO') v = str(v, 40);
@@ -681,16 +690,16 @@ function apiConfigSave(user, p) {
 }
 /** Sube el logo o la imagen de fondo del login (carpeta pública MARCA) y guarda su URL en la configuración. */
 function apiBrandUpload(user, p) {
-  var campo = oneOf(p.campo, ['LOGO_URL', 'LOGIN_FONDO_URL', 'BANNER_FONDO_URL', 'BANNER_PERSONA_URL', 'BANNER_FONDOS'], 'Campo');
+  var campo = oneOf(p.campo, ['LOGO_URL', 'LOGIN_FONDO_URL', 'BANNER_FONDO_URL', 'BANNER_PERSONA_URL', 'BANNER_FONDOS', 'UBIC1_IMG_URL', 'UBIC2_IMG_URL'], 'Campo');
   var mime = oneOf(str(p.mime, 40), ['image/jpeg', 'image/png', 'image/webp'], 'Formato (use JPG, PNG o WEBP)');
   var b64 = reqStr(p.base64, 'Imagen', 12000000), bytes = Utilities.base64Decode(b64);
   if (sniffMime(bytes) !== mime) throw new Error('El contenido del archivo no coincide con su formato');
   var folder = ensureSub(publicFolder(), 'MARCA');
-  var saved = saveBase64(folder, b64, ({ LOGO_URL: 'logo_', LOGIN_FONDO_URL: 'fondo_login_', BANNER_FONDO_URL: 'banner_fondo_', BANNER_PERSONA_URL: 'banner_asesor_', BANNER_FONDOS: 'banner_carrusel_' })[campo] + Date.now() + extFor(mime), mime);
+  var saved = saveBase64(folder, b64, ({ LOGO_URL: 'logo_', LOGIN_FONDO_URL: 'fondo_login_', BANNER_FONDO_URL: 'banner_fondo_', BANNER_PERSONA_URL: 'banner_asesor_', BANNER_FONDOS: 'banner_carrusel_', UBIC1_IMG_URL: 'ubicacion1_', UBIC2_IMG_URL: 'ubicacion2_' })[campo] + Date.now() + extFor(mime), mime);
   saved.file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   var url = 'https://drive.google.com/thumbnail?id=' + saved.file.getId() + '&sz=w' + ({ LOGO_URL: 600, BANNER_PERSONA_URL: 1200 }[campo] || 1920);
   if (campo === 'BANNER_FONDOS') { audit(user, 'MARCA_SUBIR', 'CONFIGURACION', campo, saved.file.getId()); return { url: url }; } // la lista la guarda el panel
-  setCfg(campo, url, { LOGO_URL: 'URL pública del logotipo (https)', LOGIN_FONDO_URL: 'Imagen de fondo del login (https)', BANNER_FONDO_URL: 'Banner de portada: imagen de fondo (https)', BANNER_PERSONA_URL: 'Banner de portada: foto del asesor (https)' }[campo]);
+  setCfg(campo, url, { LOGO_URL: 'URL pública del logotipo (https)', LOGIN_FONDO_URL: 'Imagen de fondo del login (https)', BANNER_FONDO_URL: 'Banner de portada: imagen de fondo (https)', BANNER_PERSONA_URL: 'Banner de portada: foto del asesor (https)', UBIC1_IMG_URL: 'Tarjeta de ubicación 1: imagen (https)', UBIC2_IMG_URL: 'Tarjeta de ubicación 2: imagen (https)' }[campo]);
   audit(user, 'MARCA_SUBIR', 'CONFIGURACION', campo, saved.file.getId());
   return { url: url };
 }
