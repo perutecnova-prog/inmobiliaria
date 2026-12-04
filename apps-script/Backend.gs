@@ -2262,9 +2262,9 @@ function calDow(s) { var p = s.split('-'); return new Date(Date.UTC(+p[0], +p[1]
 // La misma persona cuenta UNA sola vez como visitante; sus regresos solo suman al total de visitas.
 function apiPublicVisit(_u, p) {
   var vid = String(p.vid || ''); if (!/^[A-Za-z0-9-]{16,64}$/.test(vid)) return { ok: false };
-  var key = sha256Hex('VIS|' + vid).substr(0, 24), cache = CacheService.getScriptCache();
+  // Prefijo «V» para que Sheets nunca convierta el identificador en número (ej. «1234e56…»)
+  var key = 'V' + sha256Hex('VIS|' + vid).substr(0, 24), cache = CacheService.getScriptCache();
   if (cache.get('VIS_' + key)) return { ok: true }; // ya contada en las últimas 6 horas
-  cache.put('VIS_' + key, '1', 21600);
   var cc = String(p.cc || '').toUpperCase(); if (!/^[A-Z]{2}$/.test(cc)) cc = 'ZZ';
   var pais = cc === 'ZZ' ? 'Desconocido' : (str(p.pais, 60) || cc), dev = p.movil ? 'MÓVIL' : 'COMPUTADORA', now = nowStr();
   withLock(function () {
@@ -2275,6 +2275,7 @@ function apiPublicVisit(_u, p) {
       updateObj('VISITAS', 'ID_VISITANTE', key, up);
     } else appendObj('VISITAS', { ID_VISITANTE: key, COD_PAIS: cc, PAIS: pais, DISPOSITIVO: dev, PRIMERA_VISITA: now, ULTIMA_VISITA: now, N_VISITAS: 1 });
   });
+  cache.put('VIS_' + key, '1', 21600); // se marca como contada solo después de guardarla (si falla, el navegador reintenta)
   return { ok: true };
 }
 function apiVisitsStats(user) {
