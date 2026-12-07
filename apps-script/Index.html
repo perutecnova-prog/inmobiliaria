@@ -1572,15 +1572,16 @@ body.pub .cta-in{padding:38px 26px}
 @media print{body.vp-print *{visibility:hidden!important}body.vp-print .vp-card,body.vp-print .vp-card *{visibility:visible!important}body.vp-print .vp-card{position:fixed;left:0;top:0;width:100%;border:1px solid #ccc;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
 /* ===== Loader de carga transparente (logo + nombre del sistema) ===== */
-#bootld{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(244,245,251,.55);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
-[data-theme=dark] #bootld{background:rgba(14,15,30,.55)}
+#bootld{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#f4f5fb;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}#bootld::before{content:"";position:absolute;inset:0;background:var(--ldc,#6c5ce7);opacity:.06;pointer-events:none}
+[data-theme=dark] #bootld{background:#0e0f1e}[data-theme=dark] #bootld::before{opacity:.1}
 #bootld.off{opacity:0;visibility:hidden;pointer-events:none}
-#bootld .ld-box{display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px 36px;text-align:center;animation:ldIn .5s ease both}
+#bootld .ld-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px 36px;text-align:center;animation:ldIn .5s ease both}
 #bootld .ld-logo{position:relative;width:104px;height:104px;display:flex;align-items:center;justify-content:center}
-#bootld .ld-logo::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid rgba(108,92,231,.15);border-top-color:var(--ldc,#6c5ce7);border-right-color:var(--ldc,#6c5ce7);animation:ldSpin 1s linear infinite}
-#bootld .ld-logo img,#bootld .ld-logo svg{width:66px;height:66px;object-fit:contain;border-radius:16px;animation:ldPulse 1.6s ease-in-out infinite}
+#bootld .ld-logo::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid rgba(120,130,160,.18);border-top-color:var(--ldc,#6c5ce7);border-right-color:var(--ldc,#6c5ce7);animation:ldSpin 1s linear infinite}
+#bootld .ld-logo img,#bootld .ld-logo svg{width:66px;height:66px;object-fit:contain;border-radius:16px;}
 #bootld .ld-name{font:800 20px/1.25 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1f2347;max-width:80vw;letter-spacing:.2px}
 [data-theme=dark] #bootld .ld-name{color:#eceefc}
+#bootld .ld-sub{font:500 13px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#7a7f9a;margin-top:-8px;max-width:80vw}#bootld .ld-sub:empty{display:none}
 #bootld .ld-msg{font:500 13px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#7a7f9a;display:flex;align-items:center;gap:6px}
 #bootld .ld-dots span{display:inline-block;width:5px;height:5px;margin:0 1.5px;border-radius:50%;background:var(--ldc,#6c5ce7);animation:ldDot 1.2s ease-in-out infinite}
 #bootld .ld-dots span:nth-child(2){animation-delay:.15s}#bootld .ld-dots span:nth-child(3){animation-delay:.3s}
@@ -1592,7 +1593,7 @@ body.pub .cta-in{padding:38px 26px}
 </style>
 </head>
 <body>
-<div id="bootld" role="status" aria-live="polite" aria-label="Cargando el sistema"><div class="ld-box"><div class="ld-logo" id="ldlogo"></div><div class="ld-name" id="ldname">Sistema Inmobiliario</div><div class="ld-msg"><span id="ldmsg">Cargando</span><span class="ld-dots"><span></span><span></span><span></span></span></div></div></div>
+<div id="bootld" role="status" aria-live="polite" aria-label="Cargando el sistema"><div class="ld-box"><div class="ld-logo" id="ldlogo"></div><div class="ld-name" id="ldname">Sistema Inmobiliario</div><div class="ld-sub" id="ldsub"></div><div class="ld-msg"><span id="ldmsg">Cargando</span><span class="ld-dots"><span></span><span></span><span></span></span></div></div></div>
 <script>
 /* Loader: muestra al instante el último logo/nombre guardados (luego se actualiza con los datos reales del servidor) */
 (function () {
@@ -1603,11 +1604,12 @@ body.pub .cta-in{padding:38px 26px}
     if (!lg || !nm || !ld) return;
     if (/^#[0-9a-fA-F]{6}$/.test(b.color || '')) ld.style.setProperty('--ldc', b.color);
     if (b.empresa) nm.textContent = b.empresa;
+    var sb = document.getElementById('ldsub'); if (sb && b.slogan !== undefined) sb.textContent = b.slogan || '';
     if (b.logo && /^https:\/\//i.test(b.logo)) {
       var im = new Image(); im.alt = ''; im.onerror = function () { lg.innerHTML = svgFor(b.color); }; im.src = b.logo; lg.innerHTML = ''; lg.appendChild(im);
     } else lg.innerHTML = svgFor(b.color);
   };
-  window.ldShow = function (msg) { var ld = document.getElementById('bootld'); if (!ld) return; var m = document.getElementById('ldmsg'); if (m) m.textContent = msg || 'Cargando'; clearTimeout(window._ldT); ld.classList.remove('off'); window._ldT = setTimeout(window.ldHide, 15000); };
+  window.ldShow = function (msg) { var ld = document.getElementById('bootld'); if (!ld) return;  clearTimeout(window._ldT); ld.classList.remove('off'); window._ldT = setTimeout(window.ldHide, 15000); };
   window.ldHide = function () { var ld = document.getElementById('bootld'); clearTimeout(window._ldT); if (ld) ld.classList.add('off'); };
   var c = null; try { c = JSON.parse(localStorage.getItem('ldBrand') || 'null'); } catch (e) {}
   try { var th = localStorage.getItem('themeSel'); if (th === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
@@ -1884,7 +1886,7 @@ function applyPubBrand() {
 }
 async function refreshBrand() {
   var b = await apiRaw('bootstrap', {}, true); setBrand(b); applyBrand(); document.title = b.empresa;
-  try { var lb = { empresa: S.cfg.empresa, logo: S.cfg.logo, color: S.cfg.color }; ldBrand(lb); store('ldBrand', JSON.stringify(lb)); } catch (e) {}
+  try { var lb = { empresa: S.cfg.empresa, logo: S.cfg.logo, color: S.cfg.color, slogan: S.cfg.slogan || '' }; ldBrand(lb); store('ldBrand', JSON.stringify(lb)); } catch (e) {}
   var br = document.querySelector('.side .brand'); if (br) br.innerHTML = brandHtml();
 }
 function resizeImg(file, maxDim, type, q) {
@@ -3370,7 +3372,7 @@ function enterApp() {
   var bottom = bn.map(function (r) { var x = m.filter(function (y) { return y[0] === r; })[0]; return '<button class="bn' + (r === 'voucher' ? ' cta' : '') + '" data-act="nav" data-r="' + r + '" data-bn="' + r + '"><span class="ic">' + x[1] + '</span><span>' + esc(x[2].replace('Registro rápido', 'Registrar').replace('Mis ', '').replace('Escanear ', 'Scan ').replace('Pagos y ', '').replace('Control y actividades', 'Control')) + '</span></button>'; });
   bottom.splice(Math.min(2, bottom.length), 0, ''); bottom = bottom.filter(Boolean);
   $('#app').innerHTML = '<div class="shell' + (store('side') === '1' ? ' collapsed' : '') + '" id="shell"><div class="drawer-bg" data-act="drawer"></div><aside class="side"><div class="brand">' + brandHtml() + '</div><nav>' + navHtml(m, S.user.ROL, item) + '<div class="nav-g"><div class="nav-h" data-noico>Sitio</div><button class="nav-i" data-act="home"><span class="ic">🌐</span><span class="tx">Ver catálogo público</span></button></div></nav></aside><div class="main">' + avisoAppHtml() + '<header class="top"><button class="btn btn-sm btn-ghost" data-act="drawer" id="burger" aria-label="Menú">☰</button><h2 id="ptitle"></h2><button class="btn btn-sm" data-act="theme" title="Modo claro/oscuro" aria-label="Modo claro/oscuro">🌓</button><button class="usrchip" data-act="account" aria-label="Mi cuenta"><span class="av">' + esc((S.user.NOMBRE_COMPLETO || '?').trim().charAt(0).toUpperCase()) + '</span><span class="un">' + esc(S.user.NOMBRE_COMPLETO.split(' ')[0]) + '<small>' + (S.user.ROL === 'ADMIN' ? 'Administrador' : 'Vendedor') + '</small></span></button></header><main id="content"></main></div><nav class="bottom">' + bottom.join('') + '<button class="bn" data-act="drawer"><span class="ic">☰</span><span>Más</span></button></nav></div>';
-  try { ldShow(S.user.ROL === 'ADMIN' ? 'Cargando panel administrativo' : 'Cargando tu panel'); } catch (e) {}
+  try { ldShow(); } catch (e) {}
   var prD = route('dashboard');
   Promise.resolve(prD).catch(function () {}).then(function () { try { ldHide(); } catch (e) {} });
   if (S.mustChange) changePwdDialog(true); else prefetchApp();
@@ -5207,7 +5209,7 @@ function aiRep(box) { CUR = ListView(box, { action: 'aiReportsList', searchPh: '
 (async function init() {
   applyTheme(store('themeSel') || 'light'); // por defecto claro; el modo oscuro solo si el usuario lo eligió con el botón 🌓
   try { var b = await api('bootstrap', {}, true); setBrand(b); applyBrand(); document.title = b.empresa;
-    try { var lb = { empresa: S.cfg.empresa, logo: S.cfg.logo, color: S.cfg.color }; ldBrand(lb); store('ldBrand', JSON.stringify(lb)); } catch (e2) {} } catch (e) {}
+    try { var lb = { empresa: S.cfg.empresa, logo: S.cfg.logo, color: S.cfg.color, slogan: S.cfg.slogan || '' }; ldBrand(lb); store('ldBrand', JSON.stringify(lb)); } catch (e2) {} } catch (e) {}
   if (await restoreSession()) enterApp(); else { try { await renderPublic(); } catch (e) {} ldHide(); }
 })();
 try { window.addEventListener('scroll', function () { document.body.classList.toggle('sc', window.scrollY > 4); }, { passive: true }); } catch (e) {}
