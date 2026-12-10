@@ -42,6 +42,7 @@ function routes() {
   notificationsList: { roles: [A], fn: apiNotificationsList },
   visitsStats: { roles: [A], fn: apiVisitsStats },
   mailTest: { roles: [A], fn: apiMailTest },
+  exchangeRefresh: { roles: [A], fn: apiExchangeRefresh },
   // ---- proyectos, lotes, multimedia
   projectsList: { roles: BOTH, fn: apiProjectsList },
   projectsLite: { roles: BOTH, fn: apiProjectsLite },
