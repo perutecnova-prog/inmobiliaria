@@ -1540,6 +1540,26 @@ label.lg-chk{align-items:flex-start;line-height:1.45}label.lg-chk input{margin-t
 .pd-blk .pc.sold{opacity:.78;filter:saturate(.55)}
 .pd-blk .pl-empty{padding:28px;text-align:center;border-radius:16px;background:var(--soft);color:var(--muted);font-weight:600}
 @media(max-width:560px){.pd-sh-i{width:42px;height:42px}.pd-sh-t h3{font-size:20px}.pl-tb{flex-direction:column;align-items:stretch}.pl-tabs{overflow-x:auto;flex-wrap:nowrap}.pl-tabs button{white-space:nowrap}.pl-sort{justify-content:space-between;padding:0 4px 4px}}
+/* ===== Formas de pago en filas + ajustes para celulares (sin desbordes) ===== */
+.fp{display:grid;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--card)}
+.fp-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--border)}
+.fp-r:first-child{border-top:0;background:var(--soft)}
+.fp-r b{display:block;font-size:14px;font-weight:800;color:var(--text)}
+.fp-r small{display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:1px}
+.fp-v{text-align:right}.fp-v b{font-size:16px;font-weight:900;white-space:nowrap}.fp-v .peq{display:block;margin:2px 0 0;text-align:right}
+.pd-blk .pc .sellos{display:none}
+.pd-main,.pd-side,.pd-full,.pd-sec{min-width:0;max-width:100%}
+@media(max-width:560px){
+ .pl-tb{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+ .pl-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}.pl-tabs::-webkit-scrollbar{display:none}
+ .pl-tabs button{padding:8px 10px;font-size:12.5px;flex:1 0 auto;justify-content:center}
+ .pl-sort{min-width:0;display:flex}.pl-sort select{flex:1;min-width:0;width:100%}
+ .pd-st small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+ .pd-st b{white-space:normal;overflow-wrap:anywhere}
+ .pd-price em{white-space:normal;max-width:100%}
+ .fp-r{padding:11px 12px}.fp-v b{font-size:15px}
+}
+@media(max-width:339px){.pd-stats{grid-template-columns:1fr}}
 .pz-amt{position:relative;z-index:1;font-size:1.32em;font-weight:900;letter-spacing:-.03em;line-height:1.1;margin-top:4px;color:var(--primary)}
 [data-theme=dark] .pz-amt{color:var(--text)}
 .pc .price.pz .pm2{position:relative;z-index:1;margin-top:10px;background:var(--accent,#f5a524);color:#1b1305;font-weight:700;box-shadow:0 6px 14px -6px color-mix(in srgb,var(--accent,#f5a524) 80%,transparent)}
@@ -3139,7 +3159,7 @@ function lotCard(l) {
   var ov = '<span class="badge b-' + (BADGE[l.estado] || 'muted') + '">' + esc(l.estado) + '</span>', lp = !carImgs(l.media).length && lotPlanSvg(l, 1.6);
   var sold = l.estado === 'VENDIDO' || l.estado === 'BLOQUEADO';
   if (sold) ov += '<span class="sold-rb">' + (l.estado === 'VENDIDO' ? 'VENDIDO' : 'NO DISPONIBLE') + '</span>';
-  return '<div class="pc' + (sold ? ' sold' : '') + '">' + (lp ? '<div class="img lplan" data-act="lot" data-id="' + esc(l.id) + '">' + lp + ov + lotPlanTag() + '</div>' : carHtml(l.media, 'lot', l.id, ov)) + '<div class="bd"><div class="t">' + esc(l.proyecto) + ' · ' + esc(l.codigo) + '</div><div class="meta"><span class="mi">' + ico('area') + fmtN(l.area, 2) + ' m²</span><span class="mi">' + ico('tag') + esc(l.codigo) + '</span></div>' + sellosHtml(l) + evChips(l.media, l.lat, l.lng) + (sold ? '<div class="sold-note">' + ico('lock') + (l.estado === 'VENDIDO' ? ' Este lote ya fue vendido' : ' Este lote no está disponible') + '</div>' : lotPriceHtml(l)) + '<div class="row"><button class="btn btn-sm ' + (sold ? '' : 'btn-primary') + '" data-act="lot" data-id="' + esc(l.id) + '">Ver ficha →</button>' + (sold ? '' : waBtn(l.contacto, 'DISPONIBILIDAD', '❓ Disponibilidad', { lot: l.id, proj: l.idProyecto })) + '</div></div></div>';
+  return '<div class="pc' + (sold ? ' sold' : '') + '">' + (lp ? '<div class="img lplan" data-act="lot" data-id="' + esc(l.id) + '">' + lp + ov + lotPlanTag() + '</div>' : carHtml(l.media, 'lot', l.id, ov)) + '<div class="bd"><div class="t">' + (lotCard.noProj ? 'Lote ' + esc(l.codigo) : esc(l.proyecto) + ' · ' + esc(l.codigo)) + '</div><div class="meta"><span class="mi">' + ico('area') + fmtN(l.area, 2) + ' m²</span></div>' + sellosHtml(l) + evChips(l.media, l.lat, l.lng) + (sold ? '<div class="sold-note">' + ico('lock') + (l.estado === 'VENDIDO' ? ' Este lote ya fue vendido' : ' Este lote no está disponible') + '</div>' : lotPriceHtml(l)) + '<div class="row"><button class="btn btn-sm ' + (sold ? '' : 'btn-primary') + '" data-act="lot" data-id="' + esc(l.id) + '">Ver ficha →</button>' + (sold ? '' : waBtn(l.contacto, 'DISPONIBILIDAD', '❓ Disponibilidad', { lot: l.id, proj: l.idProyecto })) + '</div></div></div>';
 }
 function drawLots() {
   var fil = Object.keys(PUB.f).some(function (k) { return PUB.f[k]; }), pr = $('#pres');
@@ -3353,7 +3373,7 @@ function plDraw(box, ls, st) {
   if (cmp) rows.sort(function (a, b) { var x = (a.estado === 'VENDIDO' || a.estado === 'BLOQUEADO') - (b.estado === 'VENDIDO' || b.estado === 'BLOQUEADO'); return x || cmp(a, b); }); // los vendidos siempre al final
   box.innerHTML = '<div class="pl-tb"><div class="pl-tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" data-plf="' + t[0] + '"' + (st.f === t[0] ? ' class="on" aria-selected="true"' : '') + '>' + t[1] + ' <i>' + cnt[t[0]] + '</i></button>'; }).join('') +
     '</div><label class="pl-sort">Ordenar<select data-pls><option value="">Por número de lote</option><option value="pa">Precio: menor a mayor</option><option value="pd">Precio: mayor a menor</option><option value="aa">Área: mayor a menor</option></select></label></div>' +
-    (rows.length ? '<div class="cards">' + rows.map(lotCard).join('') + '</div>' + penListNote(rows) : '<div class="pl-empty">No hay lotes en este grupo.</div>');
+    (rows.length ? '<div class="cards">' + (function () { lotCard.noProj = true; try { return rows.map(function (l) { return lotCard(l); }).join(''); } finally { lotCard.noProj = false; } })() + '</div>' + penListNote(rows) : '<div class="pl-empty">No hay lotes en este grupo.</div>');
   $('[data-pls]', box).value = st.s || '';
   $$('[data-plf]', box).forEach(function (b) { b.onclick = function () { st.f = b.dataset.plf; plDraw(box, ls, st); }; });
   $('[data-pls]', box).onchange = function () { st.s = this.value; plDraw(box, ls, st); };
@@ -3401,18 +3421,19 @@ ACT.pvisit = function (el) {
 ACT.lot = function (el) {
   var l = PUB.lotes.concat(PUB.planLots || []).filter(function (x) { return x.id === el.dataset.id; })[0]; if (!l) return;
   var proj = (PUB.proyectos || []).filter(function (p) { return p.id === l.idProyecto; })[0] || {}, loc = [proj.distrito, proj.provincia].filter(Boolean).join(', ');
-  var cap = '<div class="pd-cap"><div class="pd-tags"><span class="' + (BADGE[l.estado] || '') + '">' + esc(l.estado) + '</span>' + (l.area ? '<span>' + ico('area') + fmtN(l.area, 2) + ' m²</span>' : '') + '</div><small>' + esc(l.proyecto) + '</small><h2>Lote ' + esc(l.codigo) + '</h2>' + (loc ? '<p>' + ico('pin') + esc(loc) + '</p>' : '') + '</div>';
+  var cap = '<div class="pd-cap"><div class="pd-tags"><span class="' + (BADGE[l.estado] || '') + '">' + esc(l.estado) + '</span></div><small>' + esc(l.proyecto) + '</small><h2>Lote ' + esc(l.codigo) + '</h2>' + (loc ? '<p>' + ico('pin') + esc(loc) + '</p>' : '') + '</div>';
   var ctx = { lot: l.id, proj: l.idProyecto }, c = l.contacto, ppm = l.area ? l.precio / l.area : 0, sold = l.estado === 'VENDIDO' || l.estado === 'BLOQUEADO', q = l.precioCuotas > 0;
   var alertH = sold ? '<div class="pd-alert">' + ico('lock') + '<div><b>' + (l.estado === 'VENDIDO' ? 'Este lote ya fue vendido' : 'Este lote no está disponible') + '</b><span>No se puede separar ni comprar. Mira los lotes que aún están disponibles en este proyecto.</span></div><button type="button" class="btn btn-primary" data-act="pdavail" data-proj="' + esc(l.idProyecto) + '">Ver lotes disponibles</button></div>'
     : (l.estado === 'SEPARADO' ? '<div class="pd-alert warn">' + ico('clock') + '<div><b>Este lote está separado</b><span>Otro cliente lo reservó. Si la separación vence, puede volver a estar disponible: escríbenos y te avisamos.</span></div></div>' : '');
   var html = pdGallery(l.media, cap, l) + '<div class="pd-grid"><div class="pd-main">' +
-    alertH + (l.sunarp || l.indep ? sellosHtml(l, true) : '') + '<div class="pd-stats">' + pdStat('area', 'Área total', fmtN(l.area, 2) + ' m²') + (l.manzana ? pdStat('grid', 'Manzana', esc(l.manzana)) : '') + pdStat('tag', 'Lote N°', esc(l.numero || l.codigo)) + (ppm && !sold ? pdStat('dollar', 'Precio por m²', money(ppm, l.moneda) + penEq(ppm, l.moneda)) : '') + '</div>' +
-    (q && !sold ? '<div class="pd-sec"><h4>' + ico('dollar') + ' Formas de pago</h4><div class="pd-stats">' + pdStat('dollar', 'Al contado', money(l.precio, l.moneda) + penEq(l.precio, l.moneda)) + pdStat('dollar', 'Financiado', money(l.precioCuotas, l.moneda) + penEq(l.precioCuotas, l.moneda)) +
-      (l.cuotaInicial !== null && l.cuotaInicial !== undefined ? pdStat('tag', 'Cuota inicial', money(l.cuotaInicial, l.moneda) + penEq(l.cuotaInicial, l.moneda)) : '') + (l.cuotasMeses ? pdStat('clock', l.cuotasMeses + ' cuotas mensuales de', money(l.cuotaMensual, l.moneda) + penEq(l.cuotaMensual, l.moneda)) : '') + '</div>' + penNote(l.moneda) + '</div>' : '') +
+    alertH + (l.sunarp || l.indep ? sellosHtml(l, true) : '') + '<div class="pd-stats">' + pdStat('area', 'Área total', fmtN(l.area, 2) + ' m²') + (l.manzana ? pdStat('grid', 'Manzana', esc(l.manzana)) : '') + (ppm && !sold ? pdStat('dollar', 'Precio por m²', moneyS(Math.round(ppm * 100) / 100, l.moneda) + penEq(ppm, l.moneda)) : '') + '</div>' +
+    (q && !sold ? (function () { function fr(t, sub, n) { return '<div class="fp-r"><span><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="fp-v"><b>' + moneyS(n, l.moneda) + '</b>' + penEq(n, l.moneda) + '</span></div>'; }
+      return '<div class="pd-sec"><h4>' + ico('dollar') + ' Pago en cuotas</h4><div class="fp">' + fr('Precio financiado', 'Total a pagar en cuotas', l.precioCuotas) +
+        (l.cuotaInicial !== null && l.cuotaInicial !== undefined ? fr('Cuota inicial', 'Al separar o firmar', l.cuotaInicial) : '') + (l.cuotasMeses ? fr(l.cuotasMeses + ' cuotas mensuales', 'Cuota fija cada mes', l.cuotaMensual) : '') + '</div></div>'; })() : '') +
     (l.descripcion ? '<div class="pd-sec"><h4>' + ico('home') + ' Sobre este lote</h4><p>' + esc(l.descripcion) + '</p></div>' : '') +
     (evid(l.media, l.lat, l.lng).length ? '<div class="pd-sec">' + evPanel(l.media, l.lat, l.lng) + '</div>' : '') + pdTrust() + pdDocs(l.media) +
     '</div><aside class="pd-side"><div class="pd-card' + (sold ? ' sold' : '') + '"><div class="pd-price">' + (sold ? '<small>Estado</small><b>' + (l.estado === 'VENDIDO' ? 'VENDIDO' : 'NO DISPONIBLE') + '</b><span>' + fmtN(l.area, 2) + ' m²</span>' :
-      '<small>' + (q ? 'Precio al contado' : 'Precio total') + '</small><b>' + money(l.precio, l.moneda) + '</b>' + penEq(l.precio, l.moneda) + (q ? '<em class="pd-m2 pd-q">Financiado: ' + money(l.precioCuotas, l.moneda) + (penTxt(l.precioCuotas, l.moneda) ? ' (' + penTxt(l.precioCuotas, l.moneda) + ')' : '') + '</em>' + (finTxt(l.precioCuotas, l.cuotaInicial, l.cuotasMeses, l.moneda) ? '<em class="pd-m2 pd-q">' + esc(finTxt(l.precioCuotas, l.cuotaInicial, l.cuotasMeses, l.moneda)) + '</em>' : '') : '') + (l.negociable ? '<em class="pd-neg">' + ico('chat') + ' Precio negociable</em>' : '') + (ppm ? '<span>' + money(ppm, l.moneda) + ' por m² al contado · ' + fmtN(l.area, 2) + ' m²</span>' : '') + penNote(l.moneda)) + '</div>' +
+      '<small>' + (q ? 'Precio al contado' : 'Precio total') + '</small><b>' + moneyS(l.precio, l.moneda) + '</b>' + penEq(l.precio, l.moneda) + (q ? '<em class="pd-m2 pd-q">💳 También disponible en cuotas</em>' : '') + (l.negociable ? '<em class="pd-neg">' + ico('chat') + ' Precio negociable</em>' : '') + penNote(l.moneda)) + '</div>' +
     (sold ? '<div class="pd-cta"><button type="button" class="btn btn-primary" data-act="pdavail" data-proj="' + esc(l.idProyecto) + '">' + ico('grid') + ' Ver lotes disponibles</button>' + (l.idProyecto && proj.id ? '<button type="button" class="btn" data-act="proj" data-id="' + esc(l.idProyecto) + '">' + ico('building') + ' Ver proyecto</button>' : '') + '</div></div></aside></div>' :
     '<div class="pd-cta">' + waBtn(c, 'CONTACTAR', ico('chat') + ' Escribir por WhatsApp', ctx) + pdVisitBtn(l.idProyecto, 'btn-primary') + '<div class="pd-sub">' + waBtn(c, 'DISPONIBILIDAD', ico('help') + ' Disponibilidad', ctx) + (l.idProyecto && proj.id ? '<button type="button" class="btn" data-act="proj" data-id="' + esc(l.idProyecto) + '">' + ico('building') + ' Ver proyecto</button>' : waBtn(c, 'VENDEDOR', ico('user') + ' Asesor', ctx)) + '</div></div>' +
     pdAdvisor(c) + pdForm('¿Qué te gustaría saber de este lote? (opcional)') + '</div></aside></div>') +
@@ -3430,10 +3451,10 @@ ACT.proj = async function (el) {
   var planSec = p.plano ? '<div class="pd-sec pd-blk">' + pdSecHead('map', 'Plano interactivo', 'Plano de lotes', 'Toca cualquier lote del plano para ver su ficha, precio y estado.', '') + '<div class="pd-hero pd-planhero" data-pplan="' + esc(p.id) + '"><div class="pcp-in"><div class="sk" style="position:absolute;inset:0;margin:0;border-radius:0"></div></div><span class="pcp-hint">' + ico('map') + ' Toca un lote para ver su ficha</span><button type="button" class="pcp-full pd-fs" data-act="planfs" data-id="' + esc(p.id) + '">' + ico('maximize') + ' Pantalla completa</button></div></div>' : '';
   var html = top + '<div class="pd-grid"><div class="pd-main">' +
     (p.sunarp || p.indep ? '<div class="pd-sec">' + sellosHtml(p, true) + '</div>' : '') +
-    '<div class="pd-stats">' + pdStat('grid', 'Disponibles', nd + (nd === 1 ? ' lote' : ' lotes')) + (p.desde ? pdStat('dollar', 'Lotes desde', moneyR(p.desde, p.moneda) + penEq(p.desde, p.moneda)) : '') + (p.desdeM2 ? pdStat('tag', 'Desde por m²', moneyR(p.desdeM2, p.moneda) + penEq(p.desdeM2, p.moneda)) : '') + (p.distrito ? pdStat('pin', 'Distrito', esc(p.distrito)) : '') + (!p.desdeM2 && nf ? pdStat('camera', 'Fotos reales', nf + (nf === 1 ? ' foto' : ' fotos')) : '') + '</div>' +
+    '<div class="pd-stats">' + pdStat('grid', 'Lotes en total', (Number(p.totalLotes) || nd) + ' lotes') + (p.distrito ? pdStat('pin', 'Distrito', esc(p.distrito)) : '') + (p.provincia && p.provincia !== p.distrito ? pdStat('map', 'Provincia', esc(p.provincia)) : '') + (nf ? pdStat('camera', 'Fotos reales', nf + (nf === 1 ? ' foto' : ' fotos')) : '') + '</div>' +
     (p.descripcion ? '<div class="pd-sec"><h4>' + ico('home') + ' Sobre el proyecto</h4><p>' + esc(p.descripcion) + '</p></div>' : '') +
     (evid(p.media, p.lat, p.lng).length ? '<div class="pd-sec">' + evPanel(p.media, p.lat, p.lng) + '</div>' : '') + pdTrust() + pdDocs(p.media) +
-    '</div><aside class="pd-side"><div class="pd-card"><div class="pd-price"><small>' + (p.desde ? 'Lotes desde' : 'Proyecto') + '</small><b>' + (p.desde ? moneyR(p.desde, p.moneda) : esc(p.nombre)) + '</b>' + (p.desde ? penEq(p.desde, p.moneda) : '') + (p.desdeM2 ? '<em class="pd-m2">Solo ' + moneyR(p.desdeM2, p.moneda) + (penTxt(p.desdeM2, p.moneda) ? ' (' + penTxt(p.desdeM2, p.moneda) + ')' : '') + ' por m²</em>' : '') + (p.desde ? penNote(p.moneda) : '') + '<span>' + (nd ? nd + (nd === 1 ? ' lote disponible' : ' lotes disponibles') + ' ahora' : 'Consulta disponibilidad') + '</span></div>' +
+    '</div><aside class="pd-side"><div class="pd-card"><div class="pd-price"><small>' + (p.desde ? 'Lotes desde' : 'Proyecto') + '</small><b>' + (p.desde ? moneyR(p.desde, p.moneda) : esc(p.nombre)) + '</b>' + (p.desde ? penEq(p.desde, p.moneda) : '') + (p.desdeM2 ? '<em class="pd-m2">Solo ' + moneyR(p.desdeM2, p.moneda) + (penTxt(p.desdeM2, p.moneda) ? ' (' + penTxt(p.desdeM2, p.moneda) + ')' : '') + ' por m²</em>' : '') + (p.desde ? penNote(p.moneda) : '') + (nd ? '' : '<span>Consulta disponibilidad</span>') + '</div>' +
     '<div class="pd-cta">' + waBtn(c, 'CONTACTAR', ico('chat') + ' Escribir por WhatsApp', ctx) + pdVisitBtn(p.id, 'btn-primary') + '<div class="pd-sub">' + waBtn(c, 'DISPONIBILIDAD', ico('help') + ' Disponibilidad', ctx) + waBtn(c, 'VENDEDOR', ico('user') + ' Asesor', ctx) + '</div></div>' +
     pdAdvisor(c) + pdForm('¿Qué te gustaría saber del proyecto? (opcional)') + '</div></aside></div>' +
     '<div class="pd-full">' + planSec +
@@ -3442,8 +3463,6 @@ ACT.proj = async function (el) {
   var m = pdOpen('Proyecto ' + p.nombre, html); pdBindForm(m, { idProyecto: p.id }); if (p.plano) mountCardPlans(m.el);
   try { var r = await api('publicCatalog', { idProyecto: p.id, size: 60, soloLotes: true }, true); r.lotes.forEach(function (l) { if (!PUB.lotes.some(function (x) { return x.id === l.id; })) PUB.lotes.push(l); }); if (r.lotes.length) {
       plDraw($('#pl', m.el), r.lotes, { f: 'all', s: '' });
-      var nDisp = r.lotes.filter(function (l) { return l.estado === 'DISPONIBLE'; }).length, kp = $('#plk', m.el);
-      if (kp) kp.innerHTML = '<span class="pd-kpi ok"><b>' + nDisp + '</b><small>disponible' + (nDisp === 1 ? '' : 's') + '</small></span><span class="pd-kpi"><b>' + r.lotes.length + '</b><small>lotes en total</small></span>';
     } else $('#pl', m.el).innerHTML = '<p class="muted">Pronto publicaremos los lotes de este proyecto. Escríbenos para conocer la disponibilidad.</p>'; } catch (e) { $('#pl', m.el).innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
 };
 
@@ -3488,8 +3507,10 @@ ACT.account = function () {
   var m = modal({ title: 'Mi cuenta', body: '<p><b>' + esc(S.user.NOMBRE_COMPLETO) + '</b><br><span class="muted">' + esc(S.user.CORREO) + '</span><br>' + badge(S.user.ROL) + '</p><div class="row"><button class="btn" id="a1">🔑 Cambiar contraseña</button><button class="btn btn-danger" id="a2">Cerrar sesión</button></div>' });
   $('#a1', m.el).onclick = function () { m.close(); changePwdDialog(false); }; $('#a2', m.el).onclick = function () { m.close(); doLogout(); };
 };
+/* Pantallas que se abren desde un botón aunque no estén en el menú del rol (ej. «Pagar» en Ventas/Separaciones para el administrador). */
+var ROUTE_EXTRA = { ADMIN: [['voucher', '📷', 'Registrar pago']] };
 function route(name) {
-  var m = MENU[S.user.ROL], it = m.filter(function (x) { return x[0] === name; })[0]; if (!it) { name = 'dashboard'; it = m[0]; }
+  var m = MENU[S.user.ROL], it = m.filter(function (x) { return x[0] === name; })[0] || (ROUTE_EXTRA[S.user.ROL] || []).filter(function (x) { return x[0] === name && PAGES[name]; })[0]; if (!it) { name = 'dashboard'; it = m[0]; }
   destroyCharts(); S.route = name; CUR = null; if (S.cleanup) { try { S.cleanup(); } catch (e) {} S.cleanup = null; }
   $$('.nav-i').forEach(function (b) { b.classList.toggle('on', b.dataset.r === name); }); $$('.bn').forEach(function (b) { b.classList.toggle('on', b.dataset.bn === name); });
   $('#ptitle').textContent = it[2]; var box = $('#content'); box.innerHTML = ''; window.scrollTo(0, 0);
