@@ -61,6 +61,17 @@ function bannerFondosNorm(v) {
   if (out.length > 12) throw new Error('El carrusel admite como máximo 12 imágenes adicionales');
   return out.join('\n');
 }
+// Más videos de la «historia»: lista (uno por línea), normalizados y validados
+function historiaVideosNorm(v) {
+  var out = [];
+  String(v || '').split(/\r?\n/).forEach(function (x, i) {
+    x = x.trim(); if (!x) return;
+    try { x = normVideoLink(x); validUrl(x); } catch (e) { throw new Error('Historia, video ' + (i + 2) + ': ' + e.message); }
+    if (out.indexOf(x) < 0) out.push(x);
+  });
+  if (out.length > 8) throw new Error('La historia admite como máximo 8 videos adicionales');
+  return out.join('\n');
+}
 function validUrl(u) { u = str(u, 800); if (!/^https:\/\/[^\s]+$/i.test(u)) throw new Error('La URL debe iniciar con https://'); return u; }
 function activeSeller(id) {
   if (!id) return null;
@@ -143,7 +154,16 @@ function bannerInfo(d) {
   return { l1: str(cfg('BANNER_LINEA1', d.BANNER_LINEA1), 40), l2: str(cfg('BANNER_LINEA2', d.BANNER_LINEA2), 40), l3: str(cfg('BANNER_LINEA3', d.BANNER_LINEA3), 40), texto: str(cfg('BANNER_TEXTO', d.BANNER_TEXTO), 300),
     fondo: u('BANNER_FONDO_URL'),
     sellos: (function () { var act = readAll('PROYECTOS').filter(function (x) { return x.ESTADO === 'ACTIVO'; }); return { sunarp: act.some(function (x) { return x.SUNARP === 'SI'; }), indep: act.some(function (x) { return x.TITULO_INDEPENDIZADO === 'SI'; }) }; })(),
-    historia: (function () { var v = str(cfg('HISTORIA_VIDEO_URL', ''), 800); try { v = normVideoLink(v); } catch (e) { return null; } if (!/^https:\/\/[^\s]+$/i.test(v)) return null; var y = ytId(v); return { yt: y || '', src: y ? '' : v, texto: str(cfg('HISTORIA_TEXTO', 'Mira el terreno'), 40) || 'Mira el terreno' }; })(),
+    historia: (function () { // video principal + videos adicionales (se ven uno tras otro, como historias)
+      var lista = [], seen = {};
+      [str(cfg('HISTORIA_VIDEO_URL', ''), 800)].concat(String(cfg('HISTORIA_VIDEOS', '')).split(/\r?\n/)).forEach(function (v) {
+        v = String(v || '').trim(); if (!v || lista.length >= 9) return;
+        try { v = normVideoLink(v); } catch (e) { return; } if (!/^https:\/\/[^\s]+$/i.test(v) || seen[v]) return; seen[v] = 1;
+        var y = ytId(v); lista.push({ yt: y || '', src: y ? '' : v });
+      });
+      if (!lista.length) return null;
+      return { yt: lista[0].yt, src: lista[0].src, lista: lista, texto: str(cfg('HISTORIA_TEXTO', 'Mira el terreno'), 40) || 'Mira el terreno' };
+    })(),
     fondos: (function () { var out = [], f = u('BANNER_FONDO_URL'); if (f) out.push(f); String(cfg('BANNER_FONDOS', '')).split(/\r?\n/).forEach(function (x) { x = x.trim(); if (!x) return; try { x = normImgLink(x); } catch (e) { return; } if (/^https:\/\/[^\s]+$/i.test(x) && out.indexOf(x) < 0 && out.length < 13) out.push(x); }); return out; })(),
     efecto: BANNER_FX.indexOf(cfg('BANNER_TRANSICION', 'KENBURNS')) >= 0 ? cfg('BANNER_TRANSICION', 'KENBURNS') : 'KENBURNS',
     intervalo: Math.min(20, Math.max(3, Math.round(num(cfg('BANNER_INTERVALO', '6'))) || 6)),
@@ -684,8 +704,9 @@ function apiConfigSave(user, p) {
   DEFAULT_CONFIG.forEach(function (c) { allowed[c[0]] = 1; descs[c[0]] = c[2]; });
   Object.keys(vals).forEach(function (k) {
     if (!allowed[k]) return;
-    var v = str(vals[k], k === 'BANNER_FONDOS' ? 9000 : 600);
+    var v = str(vals[k], (k === 'BANNER_FONDOS' || k === 'HISTORIA_VIDEOS') ? 9000 : 600);
     if (k === 'BANNER_FONDOS') v = bannerFondosNorm(v);
+    if (k === 'HISTORIA_VIDEOS') v = historiaVideosNorm(v);
     if (k === 'BANNER_TRANSICION') v = oneOf(v || 'KENBURNS', BANNER_FX, 'Efecto del carrusel');
     if (k === 'BANNER_INTERVALO' && !(num(v) >= 3 && num(v) <= 20)) throw new Error('El tiempo de cada imagen debe estar entre 3 y 20 segundos');
     if (k === 'LOGO_URL' || k === 'LOGIN_FONDO_URL' || k === 'BANNER_FONDO_URL' || k === 'BANNER_PERSONA_URL' || k === 'UBIC1_IMG_URL' || k === 'UBIC2_IMG_URL') v = normImgLink(v);
