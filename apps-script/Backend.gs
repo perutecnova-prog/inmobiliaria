@@ -822,8 +822,10 @@ function apiClientSave(user, p) {
   var tel = str(p.TELEFONO, 20), mail = str(p.CORREO, 120).toLowerCase();
   if (mail && !isEmail(mail)) throw new Error('Correo inválido');
   return withLock(function () {
-    var sellerId = user.ROL === 'ADMIN' ? reqStr(p.ID_VENDEDOR, 'Vendedor') : user.ID_USUARIO;
-    if (id) { var cur = findOne('CLIENTES', 'ID_CLIENTE', id); if (!cur || (user.ROL !== 'ADMIN' && cur.ID_VENDEDOR !== user.ID_USUARIO)) throw new Error('Cliente no encontrado'); if (user.ROL !== 'ADMIN') sellerId = cur.ID_VENDEDOR; }
+    // Al editar, el cliente conserva su vendedor (el formulario de edición no lo pide); al crear, el administrador debe elegirlo.
+    var cur = null;
+    if (id) { cur = findOne('CLIENTES', 'ID_CLIENTE', id); if (!cur || (user.ROL !== 'ADMIN' && cur.ID_VENDEDOR !== user.ID_USUARIO)) throw new Error('Cliente no encontrado'); }
+    var sellerId = cur ? cur.ID_VENDEDOR : (user.ROL === 'ADMIN' ? reqStr(p.ID_VENDEDOR, 'Vendedor') : user.ID_USUARIO);
     var dup = readAll('CLIENTES').filter(function (c) { return c.ID_VENDEDOR === sellerId && String(c.DNI).toUpperCase() === dni && c.ID_CLIENTE !== id; })[0];
     if (dup) throw new Error('Ya tiene un cliente registrado con ese DNI');
     var d = { NOMBRE_COMPLETO: nombre, DNI: dni, TELEFONO: tel, CORREO: mail, DIRECCION: str(p.DIRECCION, 200), OBSERVACIONES: str(p.OBSERVACIONES, 800) };
