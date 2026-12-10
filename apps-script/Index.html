@@ -1485,6 +1485,22 @@ label.lg-chk{align-items:flex-start;line-height:1.45}label.lg-chk input{margin-t
 .peq i{font-style:normal;margin-left:1px}
 .price .peq,.pz-amt .peq,.pd-price .peq,.pd-st .peq{display:block;margin:3px 0 0}
 .peq-n{display:block;margin-top:6px;font-size:10.5px;font-weight:500;letter-spacing:0;line-height:1.35;opacity:.65;color:inherit;font-style:normal;text-transform:none}
+/* ===== Tarjetas de lote ordenadas (CSS Grid + container queries) ===== */
+.pc{container-type:inline-size}
+.pc .bd{display:flex;flex-direction:column;flex:1}.pc .bd>.row{margin-top:auto}
+.peq sup{font-size:.85em;margin-left:1px;top:-.2em}
+.pc .price.lpx{display:flex;flex-direction:column;gap:0;margin-top:4px}
+.lpx .lpr.lp-main small{margin-bottom:2px}
+.lpx .lpr.lp-main b{display:block;font-weight:900;line-height:1.1}
+.lpx .lpr.lp-sec{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;margin-top:10px;padding-top:9px;border-top:1px dashed var(--border);letter-spacing:0}
+.lpx .lpr.lp-sec small{margin:0;font-size:11.5px}
+.lpx .lpr.lp-sec b{text-align:right;font-size:15px;font-weight:800;line-height:1.2}
+.lpx .lpr.lp-sec .peq{grid-column:2;text-align:right;margin:1px 0 0}
+.lpx .lpf{margin-top:6px;padding:6px 9px;border-radius:10px;background:var(--soft);font-size:11.5px;font-weight:600;line-height:1.35;color:var(--muted);letter-spacing:0}
+.lpx .lpf b{color:var(--text);font-weight:800}
+.peq-list{margin:12px 2px 0;font-size:11.5px;color:var(--muted);line-height:1.4}
+/* tarjeta angosta: la etiqueta del plano queda solo con el icono para no tapar el estado */
+@container (max-width:260px){.lp-tag{font-size:0;gap:0;padding:6px}.lp-tag svg{width:14px;height:14px}.pc .t{font-size:14px}.lpx .lpr.lp-main b{font-size:20px}}
 .pz-amt{position:relative;z-index:1;font-size:1.32em;font-weight:900;letter-spacing:-.03em;line-height:1.1;margin-top:4px;color:var(--primary)}
 [data-theme=dark] .pz-amt{color:var(--text)}
 .pc .price.pz .pm2{position:relative;z-index:1;margin-top:10px;background:var(--accent,#f5a524);color:#1b1305;font-weight:700;box-shadow:0 6px 14px -6px color-mix(in srgb,var(--accent,#f5a524) 80%,transparent)}
@@ -1639,13 +1655,15 @@ function moneyR(n, c) { return (c === 'USD' ? 'US$ ' : 'S/ ') + fmtN(Math.round(
 /* Equivalente en soles de un monto en dólares (referencial, según el tipo de cambio configurado). */
 function tcVal() { var t = Number(S.cfg && S.cfg.tc); return t > 0 ? t : 0; }
 function penTxt(n, c) { var t = tcVal(), v = Number(n) || 0; return c === 'USD' && t > 0 && v > 0 ? '≈ S/ ' + fmtN(Math.round(v * t), 0) : ''; }
-function penEq(n, c) { var s = penTxt(n, c); return s ? '<span class="peq" title="Monto referencial en soles con tipo de cambio S/ ' + tcVal() + ' por US$ 1. Puede variar según el tipo de cambio del día.">' + s + '<i>*</i></span>' : ''; }
+function penEq(n, c) { var s = penTxt(n, c); return s ? '<span class="peq" title="Monto referencial en soles con tipo de cambio S/ ' + tcVal() + ' por US$ 1. Puede variar según el tipo de cambio del día.">' + s + '<sup>*</sup></span>' : ''; }
 function penNote(c) { return c === 'USD' && tcVal() > 0 ? '<span class="peq-n">* Referencial en soles (T.C. S/ ' + tcVal() + '). Puede variar según el tipo de cambio del día.</span>' : ''; }
 /* Respaldo: si el servidor aún no tiene tipo de cambio, el navegador lo consulta directamente (máx. 3.5 s). */
 async function tcBrowser() {
   if (tcVal()) return;
   try { var ctl = new AbortController(); setTimeout(function () { ctl.abort(); }, 3500); var r = await fetch('https://open.er-api.com/v6/latest/USD', { signal: ctl.signal }); var j = await r.json(), v = j && j.rates && Number(j.rates.PEN); if (v > 2 && v < 8) { S.cfg = S.cfg || {}; S.cfg.tc = Math.round(v * 1000) / 1000; } } catch (e) {}
 }
+function moneyS(n, c) { var v = Number(n) || 0; return Math.round(v) === Math.round(v * 100) / 100 ? moneyR(v, c) : money(v, c); }
+function penListNote(ls) { return (ls || []).some(function (l) { return l.moneda === 'USD' && l.estado !== 'VENDIDO' && l.estado !== 'BLOQUEADO'; }) && tcVal() ? '<p class="peq-list">* Montos en soles referenciales (T.C. S/ ' + tcVal() + ' por US$ 1). Pueden variar según el tipo de cambio del día.</p>' : ''; }
 function penSm(n, c) { var s = penTxt(n, c); return s ? '<div class="small muted" title="Referencial con T.C. S/ ' + tcVal() + '. Puede variar según el tipo de cambio del día.">' + s + '*</div>' : ''; }
 function fmtN(n, d) { return Number(n || 0).toLocaleString('es-PE', { minimumFractionDigits: d === undefined ? 2 : d, maximumFractionDigits: d === undefined ? 2 : d }); }
 function money(n, c) { return (c === 'USD' ? 'US$ ' : 'S/ ') + fmtN(n); }
@@ -3067,15 +3085,16 @@ function num0(v) { var n = Number(String(v === undefined || v === null ? '' : v)
 function finTxt(pc, ini, mes, mon) {
   pc = num0(pc); if (!(pc > 0)) return '';
   var hasI = String(ini === undefined || ini === null ? '' : ini).trim() !== '', i = hasI ? num0(ini) : 0, m = Math.round(num0(mes)), out = [];
-  if (hasI) out.push('Inicial ' + money(i, mon));
+  if (hasI) out.push('Inicial ' + moneyS(i, mon));
   if (m > 0) out.push(m + ' cuotas de ' + money(Math.round((pc - i) / m * 100) / 100, mon));
   return out.join(' + ');
 }
 function lotPriceHtml(l) {
   var q = l.precioCuotas && l.precioCuotas > 0, ft = q ? finTxt(l.precioCuotas, l.cuotaInicial, l.cuotasMeses, l.moneda) : '';
-  return '<div class="price"><small>' + (q ? 'Al contado' : 'Precio') + '</small>' + money(l.precio, l.moneda) + penEq(l.precio, l.moneda) +
-    (q ? '<span class="pq">Financiado: <b>' + money(l.precioCuotas, l.moneda) + '</b>' + penEq(l.precioCuotas, l.moneda) + '</span>' + (ft ? '<span class="pq">' + esc(ft) + '</span>' : '') : '') +
-    (l.negociable ? '<span class="neg">' + ico('chat') + ' Precio negociable</span>' : '') + penNote(l.moneda) + '</div>';
+  function row(lbl, n, cls) { return '<div class="lpr ' + cls + '"><small>' + lbl + '</small><b>' + moneyS(n, l.moneda) + '</b>' + penEq(n, l.moneda) + '</div>'; }
+  return '<div class="price lpx">' + row(q ? 'Al contado' : 'Precio', l.precio, 'lp-main') +
+    (q ? row('Financiado', l.precioCuotas, 'lp-sec') + (ft ? '<div class="lpf">' + esc(ft).replace(/^(Inicial [^+]+)/, '<b>$1</b>') + '</div>' : '') : '') +
+    (l.negociable ? '<span class="neg">' + ico('chat') + ' Precio negociable</span>' : '') + '</div>';
 }
 function lotCard(l) {
   var ov = '<span class="badge b-' + (BADGE[l.estado] || 'muted') + '">' + esc(l.estado) + '</span>', lp = !carImgs(l.media).length && lotPlanSvg(l, 1.6);
@@ -3086,7 +3105,7 @@ function lotCard(l) {
 function drawLots() {
   var fil = Object.keys(PUB.f).some(function (k) { return PUB.f[k]; }), pr = $('#pres');
   if (pr) pr.innerHTML = '<span>' + (PUB.total ? 'Mostrando <b>' + PUB.lotes.length + '</b> de <b>' + PUB.total + '</b> lote' + (PUB.total === 1 ? '' : 's') : 'Sin resultados') + (fil ? ' con los filtros elegidos' : '') + '</span>' + (fil ? '<button type="button" class="btn btn-sm" data-act="pclear">✕ Limpiar filtros</button>' : '');
-  $('#plots').innerHTML = PUB.lotes.length ? '<div class="cards">' + PUB.lotes.map(lotCard).join('') + '</div>' : '<div class="lv-empty"><span class="lv-ei">' + ico('search') + '</span><b>No encontramos lotes con esos filtros</b><span>Prueba con otro precio, área o ubicación.</span>' + (fil ? '<button type="button" class="btn btn-primary" data-act="pclear" style="margin-top:8px">Limpiar filtros</button>' : '') + '</div>';
+  $('#plots').innerHTML = PUB.lotes.length ? '<div class="cards">' + PUB.lotes.map(lotCard).join('') + '</div>' + penListNote(PUB.lotes) : '<div class="lv-empty"><span class="lv-ei">' + ico('search') + '</span><b>No encontramos lotes con esos filtros</b><span>Prueba con otro precio, área o ubicación.</span>' + (fil ? '<button type="button" class="btn btn-primary" data-act="pclear" style="margin-top:8px">Limpiar filtros</button>' : '') + '</div>';
   $('#pmore').classList.toggle('hide', PUB.lotes.length >= PUB.total); carInit($('#plots')); pcatLabel();
 }
 /* ===== Reproductor profesional: video, audio, HLS (.m3u8), streaming e imágenes, con el logo del sistema ===== */
@@ -3365,7 +3384,7 @@ ACT.proj = async function (el) {
     '<div class="pd-sec"><h4>' + ico('grid') + ' Lotes del proyecto</h4><div id="pl"><div class="sk"></div></div></div>' + pdMap(p.lat, p.lng) + '</div>' +
     '<div class="pd-bar">' + waBtn(c, 'CONTACTAR', ico('chat') + ' WhatsApp', ctx) + (pdVisitBtn(p.id, 'btn-primary') || '<button type="button" class="btn btn-primary" data-act="pdcall">' + ico('phone') + ' Que me llamen</button>') + '</div>';
   var m = pdOpen('Proyecto ' + p.nombre, html); pdBindForm(m, { idProyecto: p.id }); if (p.plano) mountCardPlans(m.el);
-  try { var r = await api('publicCatalog', { idProyecto: p.id, size: 60, soloLotes: true }, true); r.lotes.forEach(function (l) { if (!PUB.lotes.some(function (x) { return x.id === l.id; })) PUB.lotes.push(l); }); $('#pl', m.el).innerHTML = r.lotes.length ? '<div class="cards">' + r.lotes.map(lotCard).join('') + '</div>' : '<p class="muted">Pronto publicaremos los lotes de este proyecto. Escríbenos para conocer la disponibilidad.</p>'; carInit($('#pl', m.el)); } catch (e) { $('#pl', m.el).innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
+  try { var r = await api('publicCatalog', { idProyecto: p.id, size: 60, soloLotes: true }, true); r.lotes.forEach(function (l) { if (!PUB.lotes.some(function (x) { return x.id === l.id; })) PUB.lotes.push(l); }); $('#pl', m.el).innerHTML = r.lotes.length ? '<div class="cards">' + r.lotes.map(lotCard).join('') + '</div>' + penListNote(r.lotes) : '<p class="muted">Pronto publicaremos los lotes de este proyecto. Escríbenos para conocer la disponibilidad.</p>'; carInit($('#pl', m.el)); } catch (e) { $('#pl', m.el).innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
 };
 
 /* ====================================================================== panel (shell, menús, rutas) */
