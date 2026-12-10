@@ -128,7 +128,7 @@ function apiBootstrap() {
     empresa: cfg('NOMBRE_EMPRESA', 'Inmobiliaria'), logo: cfg('LOGO_URL'), pie: cfg('FRASE_PIE'),
     slogan: cfg('SLOGAN_SISTEMA', d.SLOGAN_SISTEMA), titulo: cfg('LOGIN_TITULO', d.LOGIN_TITULO), sub: cfg('LOGIN_SUBTITULO', d.LOGIN_SUBTITULO),
     lema: cfg('LOGIN_LEMA', d.LOGIN_LEMA), desc: cfg('LOGIN_DESCRIPCION', d.LOGIN_DESCRIPCION), fondo: cfg('LOGIN_FONDO_URL'), blur: blur, color: color,
-    tc: (function () { var t = num(cfg('TIPO_CAMBIO_USD_PEN', '')); return t > 0 && t < 20 ? Math.round(t * 1000) / 1000 : 0; })(), // tipo de cambio para mostrar equivalentes referenciales en soles
+    tc: currentTc(), // tipo de cambio para mostrar equivalentes referenciales en soles
     emp: companyInfo(), pub: pubColors(), banner: bannerInfo(d), ubic: ubicInfo(d), aviso: avisoInfo('PUBLICO'), asesores: readAll('USUARIOS').filter(function (u) { return u.ROL === 'VENDEDOR' && u.ESTADO === 'ACTIVO'; }).map(function (u) { return { id: u.ID_USUARIO, nombre: u.NOMBRE_COMPLETO }; }),
     cal: { on: cfg('CALENDARIO_PUBLICO', 'SI') !== 'NO', sol: cfg('CALENDARIO_SOLICITUDES', 'SI') !== 'NO', hi: calCfg().hi, hf: calCfg().hf, dur: calCfg().dur, dias: calCfg().dias, titulo: str(cfg('CALENDARIO_TITULO', d.CALENDARIO_TITULO), 120), texto: str(cfg('CALENDARIO_TEXTO', d.CALENDARIO_TEXTO), 300) }
   };
@@ -1401,6 +1401,20 @@ function updateExchangeRate(force) {
   var info = { tc: r.tc, fuente: r.fuente, fecha: nowStr() };
   PropertiesService.getScriptProperties().setProperty('TC_INFO', JSON.stringify(info));
   return info;
+}
+// Tipo de cambio para la página: si está vacío (o, en modo automático, tiene más de 12 h) se trae de internet en ese momento.
+// Se intenta como máximo una vez cada 15 minutos para no hacer lenta la página si internet falla.
+function currentTc() {
+  var t = num(cfg('TIPO_CAMBIO_USD_PEN', ''));
+  try {
+    var info = exchangeInfo(), auto = cfg('TIPO_CAMBIO_AUTO', 'SI') === 'SI';
+    var age = info && info.fecha ? Date.now() - new Date(String(info.fecha).replace(' ', 'T')).getTime() : Infinity;
+    if (!(t > 0) || (auto && !(age < 12 * 3600000))) {
+      var c = CacheService.getScriptCache();
+      if (!c.get('TC_TRY')) { c.put('TC_TRY', '1', 900); var r = updateExchangeRate(!(t > 0)); if (r) t = r.tc; }
+    }
+  } catch (e) {}
+  return t > 0 && t < 20 ? Math.round(t * 1000) / 1000 : 0;
 }
 /** Disparador cada 6 horas (installTriggers). */
 function updateExchangeRateJob() { try { updateExchangeRate(false); } catch (e) { audit(null, 'TIPO_CAMBIO_ERROR', 'CONFIGURACION', 'TIPO_CAMBIO_USD_PEN', String(e.message || e), 'ERROR'); } }
