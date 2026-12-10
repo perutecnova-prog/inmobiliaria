@@ -1483,7 +1483,7 @@ label.lg-chk{align-items:flex-start;line-height:1.45}label.lg-chk input{margin-t
 @keyframes pzp{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 .peq{display:inline-block;margin-left:8px;font-size:12px;font-weight:600;letter-spacing:0;line-height:1.2;opacity:.72;white-space:nowrap;vertical-align:middle;color:inherit}
 .peq i{font-style:normal;margin-left:1px}
-.pz-amt .peq,.pd-price .peq,.pd-st .peq{display:block;margin:3px 0 0}
+.price .peq,.pz-amt .peq,.pd-price .peq,.pd-st .peq{display:block;margin:3px 0 0}
 .peq-n{display:block;margin-top:6px;font-size:10.5px;font-weight:500;letter-spacing:0;line-height:1.35;opacity:.65;color:inherit;font-style:normal;text-transform:none}
 .pz-amt{position:relative;z-index:1;font-size:1.32em;font-weight:900;letter-spacing:-.03em;line-height:1.1;margin-top:4px;color:var(--primary)}
 [data-theme=dark] .pz-amt{color:var(--text)}
@@ -1641,6 +1641,11 @@ function tcVal() { var t = Number(S.cfg && S.cfg.tc); return t > 0 ? t : 0; }
 function penTxt(n, c) { var t = tcVal(), v = Number(n) || 0; return c === 'USD' && t > 0 && v > 0 ? '≈ S/ ' + fmtN(Math.round(v * t), 0) : ''; }
 function penEq(n, c) { var s = penTxt(n, c); return s ? '<span class="peq" title="Monto referencial en soles con tipo de cambio S/ ' + tcVal() + ' por US$ 1. Puede variar según el tipo de cambio del día.">' + s + '<i>*</i></span>' : ''; }
 function penNote(c) { return c === 'USD' && tcVal() > 0 ? '<span class="peq-n">* Referencial en soles (T.C. S/ ' + tcVal() + '). Puede variar según el tipo de cambio del día.</span>' : ''; }
+/* Respaldo: si el servidor aún no tiene tipo de cambio, el navegador lo consulta directamente (máx. 3.5 s). */
+async function tcBrowser() {
+  if (tcVal()) return;
+  try { var ctl = new AbortController(); setTimeout(function () { ctl.abort(); }, 3500); var r = await fetch('https://open.er-api.com/v6/latest/USD', { signal: ctl.signal }); var j = await r.json(), v = j && j.rates && Number(j.rates.PEN); if (v > 2 && v < 8) { S.cfg = S.cfg || {}; S.cfg.tc = Math.round(v * 1000) / 1000; } } catch (e) {}
+}
 function penSm(n, c) { var s = penTxt(n, c); return s ? '<div class="small muted" title="Referencial con T.C. S/ ' + tcVal() + '. Puede variar según el tipo de cambio del día.">' + s + '*</div>' : ''; }
 function fmtN(n, d) { return Number(n || 0).toLocaleString('es-PE', { minimumFractionDigits: d === undefined ? 2 : d, maximumFractionDigits: d === undefined ? 2 : d }); }
 function money(n, c) { return (c === 'USD' ? 'US$ ' : 'S/ ') + fmtN(n); }
@@ -5239,6 +5244,7 @@ function aiRep(box) { CUR = ListView(box, { action: 'aiReportsList', searchPh: '
   applyTheme(store('themeSel') || 'light'); // por defecto claro; el modo oscuro solo si el usuario lo eligió con el botón 🌓
   try { var b = await api('bootstrap', {}, true); setBrand(b); applyBrand(); document.title = b.empresa;
     try { var lb = { empresa: S.cfg.empresa, logo: S.cfg.logo, color: S.cfg.color, slogan: S.cfg.slogan || '' }; ldBrand(lb); store('ldBrand', JSON.stringify(lb)); } catch (e2) {} } catch (e) {}
+  await tcBrowser();
   if (await restoreSession()) enterApp(); else { try { await renderPublic(); } catch (e) {} ldHide(); }
 })();
 try { window.addEventListener('scroll', function () { document.body.classList.toggle('sc', window.scrollY > 4); }, { passive: true }); } catch (e) {}
