@@ -112,6 +112,7 @@ var DEFAULT_CONFIG = [
   ['BANNER_INTERVALO', '6', 'Banner de portada: segundos que se muestra cada imagen del carrusel (3 a 20)'],
   ['HISTORIA_VIDEO_URL', '', 'Video vertical (formato TikTok) en una burbuja flotante tipo «historia»: MP4 de Dropbox u otro enlace directo, o YouTube Shorts. Vacío = no se muestra'],
   ['HISTORIA_TEXTO', 'Mira el terreno', 'Texto junto a la burbuja del video vertical'],
+  ['HISTORIA_VIDEOS', '', 'Más videos verticales para la «historia» (uno por línea, máx. 8). Se reproducen uno tras otro después del video principal'],
   ['BANNER_VIDEO_URL', '', 'Banner de portada: video de fondo (MP4 de Dropbox u otro enlace directo, o YouTube). Se reproduce sin sonido y en bucle. Vacío = solo la imagen de fondo'],
   ['BANNER_PERSONA_URL', '', 'Banner de portada: foto del asesor en primer plano (PNG sin fondo recomendado, https)'],
   ['BANNER_PERSONA_ESTILO', 'MARCO', 'Banner de portada: MARCO (cualquier foto, dentro de un marco) o RECORTE (PNG sin fondo)'],
