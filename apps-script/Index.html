@@ -1511,6 +1511,35 @@ label.lg-chk{align-items:flex-start;line-height:1.45}label.lg-chk input{margin-t
 .peq-list{margin:12px 2px 0;font-size:11.5px;color:var(--muted);line-height:1.4}
 /* tarjeta angosta: la etiqueta del plano queda solo con el icono para no tapar el estado */
 @container (max-width:260px){.lp-tag{font-size:0;gap:0;padding:6px}.lp-tag svg{width:14px;height:14px}.pc .t{font-size:14px}.lpx .lpr.lp-main b{font-size:20px}}
+/* ===== Secciones «Plano de lotes» y «Lotes del proyecto» (diseño destacado) ===== */
+.pd-sh{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.pd-sh-i{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;flex-shrink:0;background:linear-gradient(135deg,var(--accent,#f5a524),color-mix(in srgb,var(--accent,#f5a524) 70%,#fff));color:var(--pub-at,#1b1305);box-shadow:0 12px 24px -12px var(--accent,#f5a524)}
+.pd-sh-i svg{width:24px;height:24px}
+.pd-sh-t{flex:1;min-width:200px}
+.pd-sh-t small{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:color-mix(in srgb,var(--accent,#f5a524) 75%,var(--text))}
+.pd-sh-t h3{margin:2px 0 0;font-size:23px;font-weight:900;letter-spacing:-.02em;line-height:1.15;color:var(--text)}
+.pd-sh-t p{margin:4px 0 0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.pd-sh-r{display:flex;gap:8px;flex-wrap:wrap}
+.pd-kpi{display:flex;flex-direction:column;justify-content:center;padding:8px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--border);min-width:96px}
+.pd-kpi b{font-size:18px;font-weight:900;color:var(--text);line-height:1.1;letter-spacing:-.01em}
+.pd-kpi small{font-size:11px;color:var(--muted);font-weight:600}
+.pd-kpi.ok{background:rgba(22,163,74,.08);border-color:rgba(22,163,74,.25)}.pd-kpi.ok b{color:#16a34a}
+.pd-blk .pd-hero.pd-planhero{border-radius:22px;border:0;box-shadow:0 0 0 1px var(--border),0 28px 56px -28px rgba(15,23,42,.5)}
+.pl-tb{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 18px;padding:6px;border-radius:16px;background:var(--soft);border:1px solid var(--border)}
+.pl-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.pl-tabs button{border:0;background:transparent;padding:8px 14px;border-radius:11px;font:inherit;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;display:inline-flex;gap:7px;align-items:center;transition:background .2s,color .2s}
+.pl-tabs button:hover{color:var(--text)}
+.pl-tabs button i{font-style:normal;font-size:11px;font-weight:800;min-width:20px;text-align:center;padding:1px 7px;border-radius:99px;background:var(--border);color:var(--text)}
+.pl-tabs button.on{background:var(--card);color:var(--text);box-shadow:0 6px 14px -6px rgba(15,23,42,.25)}
+.pl-tabs button.on i{background:var(--accent,#f5a524);color:var(--pub-at,#1b1305)}
+.pl-sort{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:700;padding-right:4px}
+.pl-sort select{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:11px;padding:8px 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.pd-blk .cards{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:18px}
+.pd-blk .pc{transition:transform .25s,box-shadow .25s}
+.pd-blk .pc:hover{transform:translateY(-4px);box-shadow:0 24px 44px -22px rgba(15,23,42,.45)}
+.pd-blk .pc.sold{opacity:.78;filter:saturate(.55)}
+.pd-blk .pl-empty{padding:28px;text-align:center;border-radius:16px;background:var(--soft);color:var(--muted);font-weight:600}
+@media(max-width:560px){.pd-sh-i{width:42px;height:42px}.pd-sh-t h3{font-size:20px}.pl-tb{flex-direction:column;align-items:stretch}.pl-tabs{overflow-x:auto;flex-wrap:nowrap}.pl-tabs button{white-space:nowrap}.pl-sort{justify-content:space-between;padding:0 4px 4px}}
 .pz-amt{position:relative;z-index:1;font-size:1.32em;font-weight:900;letter-spacing:-.03em;line-height:1.1;margin-top:4px;color:var(--primary)}
 [data-theme=dark] .pz-amt{color:var(--text)}
 .pc .price.pz .pm2{position:relative;z-index:1;margin-top:10px;background:var(--accent,#f5a524);color:#1b1305;font-weight:700;box-shadow:0 6px 14px -6px color-mix(in srgb,var(--accent,#f5a524) 80%,transparent)}
@@ -3313,6 +3342,23 @@ function pdDocs(ms) { var o = (ms || []).filter(function (m) { return m.tipo !==
 function pdMap(lat, lng) { if (lat === '' || lat == null || lng === '' || lng == null) return ''; var q = encodeURIComponent(lat + ',' + lng); return '<div class="pd-sec"><h4>' + ico('pin') + ' Ubicación</h4><iframe class="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + q + '&z=16&output=embed" title="Mapa de ubicación"></iframe><a class="pd-gm" target="_blank" rel="noopener" data-keep href="https://www.google.com/maps/search/?api=1&query=' + q + '">' + ico('map') + ' Abrir en Google Maps · Cómo llegar</a></div>'; }
 function pdAdvisor(c) { if (!c) return ''; var nm = c.general ? 'Asesor comercial' : (c.nombre || 'Asesor comercial'), ini = nm.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); return '<div class="pd-adv"><span class="av">' + esc(ini) + '</span><div><small>Te atiende</small><b>' + esc(nm) + '</b><small>Respuesta rápida por WhatsApp</small></div></div>'; }
 function pdTrust() { return '<div class="pd-trust pd-trow"><span>' + ico('check-circle') + ' Documentos en regla y a la vista</span><span>' + ico('check-circle') + ' Ubicación verificable con GPS</span><span>' + ico('check-circle') + ' Asesoría sin costo en todo el proceso</span></div>'; }
+function pdSecHead(icon, eyebrow, title, sub, right) { return '<div class="pd-sh"><span class="pd-sh-i">' + ico(icon) + '</span><div class="pd-sh-t"><small>' + esc(eyebrow) + '</small><h3>' + esc(title) + '</h3>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div><div class="pd-sh-r"' + (right === null ? ' id="plk"' : '') + '>' + (right || '') + '</div></div>'; }
+/* Lotes del proyecto: pestañas por estado (con contador) y orden por precio o área */
+function plDraw(box, ls, st) {
+  var cnt = { all: ls.length, DISPONIBLE: 0, SEPARADO: 0, NO: 0 };
+  ls.forEach(function (l) { if (l.estado === 'DISPONIBLE') cnt.DISPONIBLE++; else if (l.estado === 'SEPARADO') cnt.SEPARADO++; else cnt.NO++; });
+  var tabs = [['all', 'Todos'], ['DISPONIBLE', 'Disponibles'], ['SEPARADO', 'Separados'], ['NO', 'Vendidos']].filter(function (t) { return t[0] === 'all' || cnt[t[0]] > 0; });
+  var rows = ls.filter(function (l) { return st.f === 'all' || (st.f === 'NO' ? (l.estado === 'VENDIDO' || l.estado === 'BLOQUEADO') : l.estado === st.f); }).slice();
+  var cmp = { pa: function (a, b) { return a.precio - b.precio; }, pd: function (a, b) { return b.precio - a.precio; }, aa: function (a, b) { return b.area - a.area; } }[st.s];
+  if (cmp) rows.sort(function (a, b) { var x = (a.estado === 'VENDIDO' || a.estado === 'BLOQUEADO') - (b.estado === 'VENDIDO' || b.estado === 'BLOQUEADO'); return x || cmp(a, b); }); // los vendidos siempre al final
+  box.innerHTML = '<div class="pl-tb"><div class="pl-tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" data-plf="' + t[0] + '"' + (st.f === t[0] ? ' class="on" aria-selected="true"' : '') + '>' + t[1] + ' <i>' + cnt[t[0]] + '</i></button>'; }).join('') +
+    '</div><label class="pl-sort">Ordenar<select data-pls><option value="">Por número de lote</option><option value="pa">Precio: menor a mayor</option><option value="pd">Precio: mayor a menor</option><option value="aa">Área: mayor a menor</option></select></label></div>' +
+    (rows.length ? '<div class="cards">' + rows.map(lotCard).join('') + '</div>' + penListNote(rows) : '<div class="pl-empty">No hay lotes en este grupo.</div>');
+  $('[data-pls]', box).value = st.s || '';
+  $$('[data-plf]', box).forEach(function (b) { b.onclick = function () { st.f = b.dataset.plf; plDraw(box, ls, st); }; });
+  $('[data-pls]', box).onchange = function () { st.s = this.value; plDraw(box, ls, st); };
+  carInit(box);
+}
 function pdForm(ph) { return '<details class="pd-form"><summary>' + ico('phone') + ' Quiero recibir información</summary><form><input class="inp" name="nombre" required maxlength="100" placeholder="Tu nombre *" autocomplete="name"><input class="inp" name="telefono" type="tel" required maxlength="20" placeholder="Tu teléfono / celular *" autocomplete="tel"><textarea class="inp" name="mensaje" maxlength="400" rows="2" placeholder="' + esc(ph) + '"></textarea><div class="err" role="alert"></div><button class="btn btn-primary" type="submit">' + ico('phone') + ' Quiero que me llamen</button></form></details>'; }
 function pdVisitBtn(pid, cls) { var on = ((S.cfg && S.cfg.cal) || {}).on !== false && document.getElementById('pcal'); return on ? '<button type="button" class="btn ' + (cls || '') + '" data-act="pvisit" data-proj="' + esc(pid || '') + '">' + ico('calendar') + ' Agendar visita</button>' : ''; }
 function pdBindForm(m, extra) {
@@ -3381,7 +3427,7 @@ ACT.proj = async function (el) {
   var cap = '<div class="pd-cap"><div class="pd-tags">' + (p.destacado ? '<span class="star">' + ico('star') + ' Destacado</span>' : '') + (nd ? '<span class="ok">' + nd + (nd === 1 ? ' lote disponible' : ' lotes disponibles') + '</span>' : '') + '</div><small>Proyecto</small><h2>' + esc(p.nombre) + '</h2>' + (loc ? '<p>' + ico('pin') + esc(loc) + '</p>' : '') + '</div>';
   var nf = carImgs(p.media).length, ph = carImgs(p.media);
   var top = pdGallery(p.media, cap, null, true); // foto del proyecto arriba (sin pantalla completa)
-  var planSec = p.plano ? '<div class="pd-sec"><h4>' + ico('map') + ' Plano de lotes</h4><div class="pd-hero pd-planhero" data-pplan="' + esc(p.id) + '"><div class="pcp-in"><div class="sk" style="position:absolute;inset:0;margin:0;border-radius:0"></div></div><span class="pcp-hint">' + ico('map') + ' Toca un lote para ver su ficha</span><button type="button" class="pcp-full pd-fs" data-act="planfs" data-id="' + esc(p.id) + '">' + ico('maximize') + ' Pantalla completa</button></div></div>' : '';
+  var planSec = p.plano ? '<div class="pd-sec pd-blk">' + pdSecHead('map', 'Plano interactivo', 'Plano de lotes', 'Toca cualquier lote del plano para ver su ficha, precio y estado.', '') + '<div class="pd-hero pd-planhero" data-pplan="' + esc(p.id) + '"><div class="pcp-in"><div class="sk" style="position:absolute;inset:0;margin:0;border-radius:0"></div></div><span class="pcp-hint">' + ico('map') + ' Toca un lote para ver su ficha</span><button type="button" class="pcp-full pd-fs" data-act="planfs" data-id="' + esc(p.id) + '">' + ico('maximize') + ' Pantalla completa</button></div></div>' : '';
   var html = top + '<div class="pd-grid"><div class="pd-main">' +
     (p.sunarp || p.indep ? '<div class="pd-sec">' + sellosHtml(p, true) + '</div>' : '') +
     '<div class="pd-stats">' + pdStat('grid', 'Disponibles', nd + (nd === 1 ? ' lote' : ' lotes')) + (p.desde ? pdStat('dollar', 'Lotes desde', moneyR(p.desde, p.moneda) + penEq(p.desde, p.moneda)) : '') + (p.desdeM2 ? pdStat('tag', 'Desde por m²', moneyR(p.desdeM2, p.moneda) + penEq(p.desdeM2, p.moneda)) : '') + (p.distrito ? pdStat('pin', 'Distrito', esc(p.distrito)) : '') + (!p.desdeM2 && nf ? pdStat('camera', 'Fotos reales', nf + (nf === 1 ? ' foto' : ' fotos')) : '') + '</div>' +
@@ -3391,10 +3437,14 @@ ACT.proj = async function (el) {
     '<div class="pd-cta">' + waBtn(c, 'CONTACTAR', ico('chat') + ' Escribir por WhatsApp', ctx) + pdVisitBtn(p.id, 'btn-primary') + '<div class="pd-sub">' + waBtn(c, 'DISPONIBILIDAD', ico('help') + ' Disponibilidad', ctx) + waBtn(c, 'VENDEDOR', ico('user') + ' Asesor', ctx) + '</div></div>' +
     pdAdvisor(c) + pdForm('¿Qué te gustaría saber del proyecto? (opcional)') + '</div></aside></div>' +
     '<div class="pd-full">' + planSec +
-    '<div class="pd-sec"><h4>' + ico('grid') + ' Lotes del proyecto</h4><div id="pl"><div class="sk"></div></div></div>' + pdMap(p.lat, p.lng) + '</div>' +
+    '<div class="pd-sec pd-blk">' + pdSecHead('grid', 'Elige tu lote', 'Lotes del proyecto', 'Compara precios, áreas y formas de pago de cada lote.', null) + '<div id="pl"><div class="sk"></div></div></div>' + pdMap(p.lat, p.lng) + '</div>' +
     '<div class="pd-bar">' + waBtn(c, 'CONTACTAR', ico('chat') + ' WhatsApp', ctx) + (pdVisitBtn(p.id, 'btn-primary') || '<button type="button" class="btn btn-primary" data-act="pdcall">' + ico('phone') + ' Que me llamen</button>') + '</div>';
   var m = pdOpen('Proyecto ' + p.nombre, html); pdBindForm(m, { idProyecto: p.id }); if (p.plano) mountCardPlans(m.el);
-  try { var r = await api('publicCatalog', { idProyecto: p.id, size: 60, soloLotes: true }, true); r.lotes.forEach(function (l) { if (!PUB.lotes.some(function (x) { return x.id === l.id; })) PUB.lotes.push(l); }); $('#pl', m.el).innerHTML = r.lotes.length ? '<div class="cards">' + r.lotes.map(lotCard).join('') + '</div>' + penListNote(r.lotes) : '<p class="muted">Pronto publicaremos los lotes de este proyecto. Escríbenos para conocer la disponibilidad.</p>'; carInit($('#pl', m.el)); } catch (e) { $('#pl', m.el).innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
+  try { var r = await api('publicCatalog', { idProyecto: p.id, size: 60, soloLotes: true }, true); r.lotes.forEach(function (l) { if (!PUB.lotes.some(function (x) { return x.id === l.id; })) PUB.lotes.push(l); }); if (r.lotes.length) {
+      plDraw($('#pl', m.el), r.lotes, { f: 'all', s: '' });
+      var nDisp = r.lotes.filter(function (l) { return l.estado === 'DISPONIBLE'; }).length, kp = $('#plk', m.el);
+      if (kp) kp.innerHTML = '<span class="pd-kpi ok"><b>' + nDisp + '</b><small>disponible' + (nDisp === 1 ? '' : 's') + '</small></span><span class="pd-kpi"><b>' + r.lotes.length + '</b><small>lotes en total</small></span>';
+    } else $('#pl', m.el).innerHTML = '<p class="muted">Pronto publicaremos los lotes de este proyecto. Escríbenos para conocer la disponibilidad.</p>'; } catch (e) { $('#pl', m.el).innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
 };
 
 /* ====================================================================== panel (shell, menús, rutas) */
