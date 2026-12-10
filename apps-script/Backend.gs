@@ -72,6 +72,19 @@ function historiaVideosNorm(v) {
   if (out.length > 8) throw new Error('La historia admite como máximo 8 videos adicionales');
   return out.join('\n');
 }
+// Diagnóstico: qué versión del servidor está activa y cuántos videos adicionales hay guardados
+function historiaDiag() {
+  var guardados = String(cfg('HISTORIA_VIDEOS', '') || '').split(/\r?\n/).filter(function (x) { return x.trim(); }).length;
+  return { v: 2, cfg: DEFAULT_CONFIG.some(function (c) { return c[0] === 'HISTORIA_VIDEOS'; }), n: guardados };
+}
+/** Ejecutar desde el editor de Apps Script (seleccione diagnosticoHistoria y pulse ▶ Ejecutar): muestra en el registro qué pasa con los videos. */
+function diagnosticoHistoria() {
+  var d = historiaDiag(), h = bannerInfo({}).historia;
+  Logger.log('Config.gs nuevo (acepta HISTORIA_VIDEOS): ' + (d.cfg ? 'SÍ' : 'NO → reemplace Config.gs'));
+  Logger.log('Video principal: ' + (cfg('HISTORIA_VIDEO_URL', '') || '(vacío)'));
+  Logger.log('Videos adicionales guardados: ' + d.n + '\n' + (cfg('HISTORIA_VIDEOS', '') || '(ninguno)'));
+  Logger.log('Videos que recibe la página: ' + (h && h.lista ? h.lista.length : (h ? 1 : 0)));
+}
 function validUrl(u) { u = str(u, 800); if (!/^https:\/\/[^\s]+$/i.test(u)) throw new Error('La URL debe iniciar con https://'); return u; }
 function activeSeller(id) {
   if (!id) return null;
@@ -139,6 +152,7 @@ function apiBootstrap() {
     empresa: cfg('NOMBRE_EMPRESA', 'Inmobiliaria'), logo: cfg('LOGO_URL'), pie: cfg('FRASE_PIE'),
     slogan: cfg('SLOGAN_SISTEMA', d.SLOGAN_SISTEMA), titulo: cfg('LOGIN_TITULO', d.LOGIN_TITULO), sub: cfg('LOGIN_SUBTITULO', d.LOGIN_SUBTITULO),
     lema: cfg('LOGIN_LEMA', d.LOGIN_LEMA), desc: cfg('LOGIN_DESCRIPCION', d.LOGIN_DESCRIPCION), fondo: cfg('LOGIN_FONDO_URL'), blur: blur, color: color,
+    hv: historiaDiag(), // diagnóstico de «más videos de la historia» (versión del servidor)
     tc: currentTc(), // tipo de cambio para mostrar equivalentes referenciales en soles
     emp: companyInfo(), pub: pubColors(), banner: bannerInfo(d), ubic: ubicInfo(d), aviso: avisoInfo('PUBLICO'), asesores: readAll('USUARIOS').filter(function (u) { return u.ROL === 'VENDEDOR' && u.ESTADO === 'ACTIVO'; }).map(function (u) { return { id: u.ID_USUARIO, nombre: u.NOMBRE_COMPLETO }; }),
     cal: { on: cfg('CALENDARIO_PUBLICO', 'SI') !== 'NO', sol: cfg('CALENDARIO_SOLICITUDES', 'SI') !== 'NO', hi: calCfg().hi, hf: calCfg().hf, dur: calCfg().dur, dias: calCfg().dias, titulo: str(cfg('CALENDARIO_TITULO', d.CALENDARIO_TITULO), 120), texto: str(cfg('CALENDARIO_TEXTO', d.CALENDARIO_TEXTO), 300) }
