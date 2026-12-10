@@ -24,7 +24,7 @@ var SELLER_SUBFOLDERS = ['VOUCHERS', 'IMAGENES', 'DOCUMENTOS', 'CONTRATOS', 'OTR
 var SCHEMA = {
   USUARIOS: ['ID_USUARIO', 'NOMBRE_COMPLETO', 'CORREO', 'TELEFONO', 'ROL', 'PASSWORD_HASH', 'SALT', 'PORCENTAJE_COMISION', 'ID_CARPETA_DRIVE', 'RECIBE_INFORMES', 'ESTADO', 'FECHA_REGISTRO', 'ULTIMO_ACCESO', 'DEBE_CAMBIAR_CLAVE'],
   PROYECTOS: ['ID_PROYECTO', 'NOMBRE', 'DESCRIPCION', 'DIRECCION', 'DEPARTAMENTO', 'PROVINCIA', 'DISTRITO', 'LATITUD', 'LONGITUD', 'IMAGEN_PRINCIPAL', 'GALERIA_FOTOGRAFICA', 'VIDEOS', 'AUDIOS', 'PLANO', 'DOCUMENTOS', 'ID_VENDEDOR_ASIGNADO', 'DESTACADO', 'ESTADO', 'FECHA_REGISTRO', 'SUNARP', 'TITULO_INDEPENDIZADO', 'PARTIDA_REGISTRAL'],
-  LOTES: ['ID_LOTE', 'ID_PROYECTO', 'CODIGO_LOTE', 'MANZANA', 'NUMERO', 'AREA_M2', 'PRECIO', 'MONEDA', 'DESCRIPCION', 'LATITUD', 'LONGITUD', 'FOTOGRAFIAS', 'VIDEO', 'AUDIO', 'DOCUMENTOS', 'ID_VENDEDOR_ASIGNADO', 'ESTADO', 'MOTIVO_BLOQUEO', 'BLOQUEADO_POR', 'FECHA_ESTADO', 'FECHA_REGISTRO', 'PRECIO_CUOTAS', 'PRECIO_NEGOCIABLE'],
+  LOTES: ['ID_LOTE', 'ID_PROYECTO', 'CODIGO_LOTE', 'MANZANA', 'NUMERO', 'AREA_M2', 'PRECIO', 'MONEDA', 'DESCRIPCION', 'LATITUD', 'LONGITUD', 'FOTOGRAFIAS', 'VIDEO', 'AUDIO', 'DOCUMENTOS', 'ID_VENDEDOR_ASIGNADO', 'ESTADO', 'MOTIVO_BLOQUEO', 'BLOQUEADO_POR', 'FECHA_ESTADO', 'FECHA_REGISTRO', 'PRECIO_CUOTAS', 'PRECIO_NEGOCIABLE', 'CUOTA_INICIAL', 'CUOTAS_MESES'],
   MULTIMEDIA: ['ID_MULTIMEDIA', 'TIPO_ENTIDAD', 'ID_ENTIDAD', 'TIPO', 'NOMBRE', 'ID_ARCHIVO_DRIVE', 'URL', 'MIME', 'ES_PUBLICO', 'ID_SUBIDO_POR', 'SUBCARPETA', 'ESTADO', 'FECHA'],
   CLIENTES: ['ID_CLIENTE', 'NOMBRE_COMPLETO', 'DNI', 'TELEFONO', 'CORREO', 'DIRECCION', 'ID_VENDEDOR', 'FECHA_REGISTRO', 'OBSERVACIONES', 'ESTADO'],
   SEPARACIONES: ['ID_SEPARACION', 'CODIGO_SEPARACION', 'ID_CLIENTE', 'ID_PROYECTO', 'ID_LOTE', 'ID_VENDEDOR', 'PRECIO', 'MONEDA', 'IMPORTE_SEPARACION', 'FECHA', 'VIGENCIA', 'CONDICIONES', 'ESTADO', 'FECHA_CAMBIO_ESTADO', 'MOTIVO_ESTADO'],
@@ -81,7 +81,8 @@ var DEFAULT_CONFIG = [
   ['URL_LIBRO_RECLAMACIONES', '', 'Enlace al Libro de Reclamaciones (https)'],
   ['FRASE_PIE', 'Documento generado por el Sistema Integral Inmobiliario', 'Pie institucional de PDFs y correos'],
   ['WHATSAPP_MENSAJE_GENERAL', 'Hola, estoy interesado en sus terrenos. ¿Podría brindarme más información?', 'Mensaje del WhatsApp general'],
-  ['TIPO_CAMBIO_USD_PEN', '', 'Tipo de cambio USD→PEN. Vacío = no se muestran equivalentes'],
+  ['TIPO_CAMBIO_USD_PEN', '', 'Tipo de cambio USD→PEN. Vacío = no se muestran equivalentes. Con TIPO CAMBIO AUTO = SI se actualiza solo desde internet'],
+  ['TIPO_CAMBIO_AUTO', 'SI', 'SI = el tipo de cambio USD→PEN se actualiza solo desde internet cada 6 horas (reemplaza el valor escrito a mano). NO = se usa el valor que usted escriba'],
   ['VIGENCIA_SEPARACION_DIAS', '7', 'Vigencia por defecto de separaciones (días)'],
   ['SEPARACION_CONFIRMACION', 'AUTOMATICA', 'AUTOMATICA o ADMIN (requiere confirmación del administrador)'],
   ['CONDICIONES_SEPARACION', 'La separación reserva el lote durante la vigencia indicada. Vencida la vigencia, el lote se libera.', 'Texto por defecto de condiciones'],
@@ -519,14 +520,16 @@ function setup() {
 }
 
 function installTriggers() {
-  var mine = { expireSeparationsJob: 1, dailyReportJob: 1, weeklyReportJob: 1, monthlyReportJob: 1, retryNotificationsJob: 1 };
+  var mine = { expireSeparationsJob: 1, dailyReportJob: 1, weeklyReportJob: 1, monthlyReportJob: 1, retryNotificationsJob: 1, updateExchangeRateJob: 1 };
   ScriptApp.getProjectTriggers().forEach(function (t) { if (mine[t.getHandlerFunction()]) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('expireSeparationsJob').timeBased().everyHours(1).create();
   ScriptApp.newTrigger('retryNotificationsJob').timeBased().everyHours(1).create();
   ScriptApp.newTrigger('dailyReportJob').timeBased().everyDays(1).atHour(20).create();
   ScriptApp.newTrigger('weeklyReportJob').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(7).create();
   ScriptApp.newTrigger('monthlyReportJob').timeBased().onMonthDay(1).atHour(7).create();
-  Logger.log('Triggers instalados.');
+  ScriptApp.newTrigger('updateExchangeRateJob').timeBased().everyHours(6).create();
+  updateExchangeRateJob(); // primera actualización inmediata del tipo de cambio
+  Logger.log('Triggers instalados. Tipo de cambio USD→PEN: ' + cfg('TIPO_CAMBIO_USD_PEN', '(sin obtener)'));
 }
 
 /**
