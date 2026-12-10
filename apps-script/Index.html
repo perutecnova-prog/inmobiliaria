@@ -1405,6 +1405,16 @@ body.modal-open .story{display:none}
 .md-pub .pd-form .btn{min-height:50px;border-radius:99px;font-weight:800}
 .md-pub .pd-form .err{color:#fecaca}
 .md-pub .pd-form .ok{background:rgba(255,255,255,.14);color:#fff}
+/* Formulario plegado por defecto: la tarjeta lateral ya no es más larga que el contenido (sin espacio vacío) */
+.md-pub .pd-form{padding:14px 20px 18px}
+.md-pub .pd-form summary{gap:8px;font-size:15px;font-weight:800}.md-pub .pd-form summary svg{width:17px;height:17px}
+.md-pub .pd-form:not([open]) summary{padding:11px 14px;border-radius:99px;background:rgba(255,255,255,.12);transition:background .2s}
+.md-pub .pd-form:not([open]) summary:hover{background:rgba(255,255,255,.2)}
+.md-pub .pd-form summary::after{width:24px;height:24px;font-size:16px;margin-left:auto}
+.md-pub .pd-form form{gap:10px;margin-top:12px}
+.md-pub .pd-form .inp{min-height:44px;padding:10px 16px;border-radius:14px}
+.md-pub .pd-form .btn{min-height:46px}
+.pd-form summary svg{width:16px;height:16px}
 @media(max-width:960px){.md-pub .pd-cap{left:0;right:0;bottom:0;max-width:none;border-radius:0;padding:16px 20px}}
 @media(max-width:560px){.md-pub .pd-cap h2{font-size:26px}.md-pub .pd-card:not(.sold) .pd-price>b{font-size:34px}}
 /* ===== Ficha pública: la franja de color va DEBAJO de la foto (la imagen se ve completa, sin taparse) */
@@ -3303,7 +3313,7 @@ function pdDocs(ms) { var o = (ms || []).filter(function (m) { return m.tipo !==
 function pdMap(lat, lng) { if (lat === '' || lat == null || lng === '' || lng == null) return ''; var q = encodeURIComponent(lat + ',' + lng); return '<div class="pd-sec"><h4>' + ico('pin') + ' Ubicación</h4><iframe class="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + q + '&z=16&output=embed" title="Mapa de ubicación"></iframe><a class="pd-gm" target="_blank" rel="noopener" data-keep href="https://www.google.com/maps/search/?api=1&query=' + q + '">' + ico('map') + ' Abrir en Google Maps · Cómo llegar</a></div>'; }
 function pdAdvisor(c) { if (!c) return ''; var nm = c.general ? 'Asesor comercial' : (c.nombre || 'Asesor comercial'), ini = nm.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); return '<div class="pd-adv"><span class="av">' + esc(ini) + '</span><div><small>Te atiende</small><b>' + esc(nm) + '</b><small>Respuesta rápida por WhatsApp</small></div></div>'; }
 function pdTrust() { return '<div class="pd-trust pd-trow"><span>' + ico('check-circle') + ' Documentos en regla y a la vista</span><span>' + ico('check-circle') + ' Ubicación verificable con GPS</span><span>' + ico('check-circle') + ' Asesoría sin costo en todo el proceso</span></div>'; }
-function pdForm(ph) { return '<details class="pd-form" open><summary>Quiero recibir información</summary><form><input class="inp" name="nombre" required maxlength="100" placeholder="Tu nombre *" autocomplete="name"><input class="inp" name="telefono" type="tel" required maxlength="20" placeholder="Tu teléfono / celular *" autocomplete="tel"><textarea class="inp" name="mensaje" maxlength="400" rows="2" placeholder="' + esc(ph) + '"></textarea><div class="err" role="alert"></div><button class="btn btn-primary" type="submit">' + ico('phone') + ' Quiero que me llamen</button></form></details>'; }
+function pdForm(ph) { return '<details class="pd-form"><summary>' + ico('phone') + ' Quiero recibir información</summary><form><input class="inp" name="nombre" required maxlength="100" placeholder="Tu nombre *" autocomplete="name"><input class="inp" name="telefono" type="tel" required maxlength="20" placeholder="Tu teléfono / celular *" autocomplete="tel"><textarea class="inp" name="mensaje" maxlength="400" rows="2" placeholder="' + esc(ph) + '"></textarea><div class="err" role="alert"></div><button class="btn btn-primary" type="submit">' + ico('phone') + ' Quiero que me llamen</button></form></details>'; }
 function pdVisitBtn(pid, cls) { var on = ((S.cfg && S.cfg.cal) || {}).on !== false && document.getElementById('pcal'); return on ? '<button type="button" class="btn ' + (cls || '') + '" data-act="pvisit" data-proj="' + esc(pid || '') + '">' + ico('calendar') + ' Agendar visita</button>' : ''; }
 function pdBindForm(m, extra) {
   var f = $('.pd-form form', m.el); if (!f) return;
