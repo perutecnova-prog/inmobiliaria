@@ -252,7 +252,8 @@ function publicLot(l, pr, media, pidx) {
   return {
     plano: poly ? { img: pp.img, w: pp.w, h: pp.h, poly: poly } : null, sunarp: !!(pr && pr.SUNARP === 'SI'), indep: !!(pr && pr.TITULO_INDEPENDIZADO === 'SI'),
     id: l.ID_LOTE, idProyecto: l.ID_PROYECTO, proyecto: pr ? pr.NOMBRE : '', codigo: l.CODIGO_LOTE, manzana: l.MANZANA, numero: l.NUMERO, area: num(l.AREA_M2),
-    precio: num(l.PRECIO), precioCuotas: num(l.PRECIO_CUOTAS) > 0 ? num(l.PRECIO_CUOTAS) : null, negociable: l.PRECIO_NEGOCIABLE === 'SI', moneda: l.MONEDA, descripcion: l.DESCRIPCION, lat: l.LATITUD || (pr && pr.LATITUD), lng: l.LONGITUD || (pr && pr.LONGITUD),
+    precio: num(l.PRECIO), precioCuotas: num(l.PRECIO_CUOTAS) > 0 ? num(l.PRECIO_CUOTAS) : null,
+    cuotaInicial: lotFin(l) ? lotFin(l).inicial : null, cuotasMeses: lotFin(l) ? lotFin(l).meses : null, cuotaMensual: lotFin(l) ? lotFin(l).mensual : null, negociable: l.PRECIO_NEGOCIABLE === 'SI', moneda: l.MONEDA, descripcion: l.DESCRIPCION, lat: l.LATITUD || (pr && pr.LATITUD), lng: l.LONGITUD || (pr && pr.LONGITUD),
     estado: l.ESTADO, media: media['LOTE|' + l.ID_LOTE] || [], contacto: contactLinks(l, pr)
   };
 }
@@ -429,7 +430,16 @@ function apiLotsList(user, p) {
   return r;
 }
 // Columnas de precio (al contado / en cuotas / a tratar): se agregan a la hoja LOTES si aún no existen
-function lotEnsure() { var h = headers('LOTES'); if (h.indexOf('PRECIO_CUOTAS') < 0 || h.indexOf('PRECIO_NEGOCIABLE') < 0) initSheets(); }
+function lotEnsure() { var h = headers('LOTES'); if (h.indexOf('PRECIO_CUOTAS') < 0 || h.indexOf('PRECIO_NEGOCIABLE') < 0 || h.indexOf('CUOTA_INICIAL') < 0 || h.indexOf('CUOTAS_MESES') < 0) initSheets(); }
+// Plan de financiamiento del lote: precio financiado (PRECIO_CUOTAS), cuota inicial y número de meses.
+// Devuelve null si el lote no tiene precio financiado. La cuota mensual = (precio financiado - inicial) / meses.
+function lotFin(l) {
+  var pc = num(l && l.PRECIO_CUOTAS); if (!(pc > 0)) return null;
+  var ini = String(l.CUOTA_INICIAL === undefined || l.CUOTA_INICIAL === null ? '' : l.CUOTA_INICIAL).trim() === '' ? null : round2(num(l.CUOTA_INICIAL));
+  var mes = Math.round(num(l.CUOTAS_MESES)); if (!(mes > 0)) mes = null;
+  if (ini !== null && (ini < 0 || ini >= pc)) ini = null;
+  return { precio: pc, inicial: ini, meses: mes, mensual: mes ? round2((pc - (ini || 0)) / mes) : null };
+}
 function apiLotSave(user, p) {
   lotEnsure();
   var id = str(p.ID_LOTE, 40), idp = reqStr(p.ID_PROYECTO, 'Proyecto');
@@ -438,6 +448,11 @@ function apiLotSave(user, p) {
     PRECIO_CUOTAS: String(p.PRECIO_CUOTAS === undefined || p.PRECIO_CUOTAS === null ? '' : p.PRECIO_CUOTAS).trim() === '' ? '' : reqPos(p.PRECIO_CUOTAS, 'Precio en cuotas'), PRECIO_NEGOCIABLE: yn(p.PRECIO_NEGOCIABLE),
     DESCRIPCION: str(p.DESCRIPCION, 2000), LATITUD: geo(p.LATITUD, -90, 90, 'Latitud'), LONGITUD: geo(p.LONGITUD, -180, 180, 'Longitud'), ID_VENDEDOR_ASIGNADO: str(p.ID_VENDEDOR_ASIGNADO, 40) };
   if (d.ID_VENDEDOR_ASIGNADO) activeSeller(d.ID_VENDEDOR_ASIGNADO);
+  var fIni = String(p.CUOTA_INICIAL === undefined || p.CUOTA_INICIAL === null ? '' : p.CUOTA_INICIAL).trim(), fMes = String(p.CUOTAS_MESES === undefined || p.CUOTAS_MESES === null ? '' : p.CUOTAS_MESES).trim();
+  d.CUOTA_INICIAL = fIni === '' ? '' : round2(num(fIni)); d.CUOTAS_MESES = fMes === '' ? '' : Math.round(num(fMes));
+  if ((d.CUOTA_INICIAL !== '' || d.CUOTAS_MESES !== '') && d.PRECIO_CUOTAS === '') throw new Error('Para indicar la cuota inicial o los meses, escriba también el precio financiado (en cuotas)');
+  if (d.CUOTA_INICIAL !== '' && (d.CUOTA_INICIAL < 0 || d.CUOTA_INICIAL >= d.PRECIO_CUOTAS)) throw new Error('La cuota inicial debe ser menor que el precio financiado');
+  if (d.CUOTAS_MESES !== '' && (d.CUOTAS_MESES < 2 || d.CUOTAS_MESES > 240)) throw new Error('El número de meses (cuotas) debe estar entre 2 y 240');
   d.CODIGO_LOTE = str(p.CODIGO_LOTE, 40) || ((d.MANZANA ? 'MZ' + d.MANZANA + '-' : '') + 'L' + d.NUMERO);
   return withLock(function () {
     var dup = readAll('LOTES').filter(function (l) { return l.ID_PROYECTO === idp && String(l.CODIGO_LOTE) === d.CODIGO_LOTE && l.ID_LOTE !== id; })[0];
@@ -660,7 +675,7 @@ function apiConfigGet(user) {
   items.forEach(function (it) { have[it.CLAVE] = 1; });
   DEFAULT_CONFIG.forEach(function (c) { if (!have[c[0]]) items.push({ CLAVE: c[0], VALOR: c[1], DESCRIPCION: c[2] }); });
   function tail(k) { var v = secret(k); return v ? v.slice(-4) : ''; }
-  return { items: items, secretos: { groq: !!secret('GROQ_API_KEY'), ocr: !!secret('OCR_API_KEY'), groqFin: tail('GROQ_API_KEY'), ocrFin: tail('OCR_API_KEY'), groqEstado: iaCfg('IA_ESTADO_CONEXION', 'SIN PROBAR') } };
+  return { items: items, tc: exchangeInfo(), secretos: { groq: !!secret('GROQ_API_KEY'), ocr: !!secret('OCR_API_KEY'), groqFin: tail('GROQ_API_KEY'), ocrFin: tail('OCR_API_KEY'), groqEstado: iaCfg('IA_ESTADO_CONEXION', 'SIN PROBAR') } };
 }
 function apiConfigSave(user, p) {
   var vals = p.values || {}, allowed = {};
@@ -697,6 +712,7 @@ function apiConfigSave(user, p) {
     if (k === 'ANIOS_EXPERIENCIA' && v && !(num(v) > 0 && num(v) < 200)) throw new Error('Años de experiencia no válidos');
     if (k === 'CORREO_EMPRESA' && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) throw new Error('Correo de contacto no válido');
     if (k === 'TIPO_CAMBIO_USD_PEN' && v && !(num(v) > 0)) throw new Error('Tipo de cambio inválido');
+    if (k === 'TIPO_CAMBIO_AUTO' && v !== 'SI' && v !== 'NO') throw new Error('TIPO CAMBIO AUTO debe ser SI o NO');
     if (k === 'VIGENCIA_SEPARACION_DIAS' && !(num(v) >= 1 && num(v) <= 90)) throw new Error('Vigencia entre 1 y 90 días');
     if (/^PUB_(COLOR|CAL)_/.test(k) && !/^#[0-9a-fA-F]{6}$/.test(v)) throw new Error('Color no válido en ' + k.replace(/_/g, ' ') + ' (use formato #RRGGBB)');
     if ((k === 'CALENDARIO_PUBLICO' || k === 'CALENDARIO_SOLICITUDES') && v !== 'SI' && v !== 'NO') throw new Error(k.replace(/_/g, ' ') + ' debe ser SI o NO');
@@ -904,8 +920,12 @@ function apiSaleCreate(user, p) {
     var proj = findOne('PROYECTOS', 'ID_PROYECTO', lot.ID_PROYECTO); if (!proj || proj.ESTADO !== 'ACTIVO') throw new Error('Proyecto no disponible');
     var cli = findOne('CLIENTES', 'ID_CLIENTE', reqStr(p.ID_CLIENTE, 'Cliente')); if (!cli || cli.ID_VENDEDOR !== sellerId) throw new Error('Cliente no válido');
     var modalidad = oneOf(p.MODALIDAD || 'CONTADO', ['CONTADO', 'CUOTAS'], 'Modalidad');
-    var cuotas = 0, inicial = 0;
-    if (modalidad === 'CUOTAS') { cuotas = Math.round(num(p.NUMERO_CUOTAS)); if (cuotas < 2 || cuotas > 240) throw new Error('Número de cuotas entre 2 y 240'); inicial = round2(num(p.MONTO_INICIAL)); if (inicial < 0 || inicial >= num(lot.PRECIO)) throw new Error('Monto inicial inválido'); }
+    var cuotas = 0, inicial = 0, fin = modalidad === 'CUOTAS' ? lotFin(lot) : null, precioVenta = fin ? fin.precio : num(lot.PRECIO);
+    if (modalidad === 'CUOTAS') {
+      cuotas = Math.round(num(p.NUMERO_CUOTAS)) || (fin && fin.meses) || 0; if (cuotas < 2 || cuotas > 240) throw new Error('Número de cuotas entre 2 y 240');
+      var iniTxt = String(p.MONTO_INICIAL === undefined || p.MONTO_INICIAL === null ? '' : p.MONTO_INICIAL).trim();
+      inicial = iniTxt === '' && fin && fin.inicial !== null ? fin.inicial : round2(num(iniTxt)); if (inicial < 0 || inicial >= precioVenta) throw new Error('Monto inicial inválido');
+    }
     if (readAll('VENTAS').some(function (v) { return v.ID_LOTE === lot.ID_LOTE && v.ESTADO_VENTA !== 'ANULADA'; })) throw new Error('El lote ya tiene una venta registrada');
     var sep = null;
     if (lot.ESTADO === 'SEPARADO') {
@@ -913,7 +933,7 @@ function apiSaleCreate(user, p) {
       if (!sep || sep.ID_VENDEDOR !== sellerId || sep.ID_CLIENTE !== cli.ID_CLIENTE) throw new Error('El lote está separado por otro vendedor o cliente');
     } else if (lot.ESTADO !== 'DISPONIBLE') throw new Error('El lote no está disponible (estado: ' + lot.ESTADO + ')');
     var pct = num(seller.PORCENTAJE_COMISION);
-    var v = { ID_VENTA: uid('VTA'), CODIGO_VENTA: nextCode('VTA', 'VTA'), ID_CLIENTE: cli.ID_CLIENTE, ID_PROYECTO: lot.ID_PROYECTO, ID_LOTE: lot.ID_LOTE, ID_VENDEDOR: sellerId, ID_SEPARACION: sep ? sep.ID_SEPARACION : '', PRECIO_TOTAL: num(lot.PRECIO), MONEDA: lot.MONEDA, MODALIDAD: modalidad, NUMERO_CUOTAS: cuotas, MONTO_INICIAL: inicial, FECHA_VENTA: nowStr(), TOTAL_PAGADO_APROBADO: 0, SALDO_PENDIENTE: num(lot.PRECIO), PORCENTAJE_COMISION_HIST: pct, ESTADO_VENTA: 'ACTIVA', FECHA_ANULACION: '', MOTIVO_ANULACION: '' };
+    var v = { ID_VENTA: uid('VTA'), CODIGO_VENTA: nextCode('VTA', 'VTA'), ID_CLIENTE: cli.ID_CLIENTE, ID_PROYECTO: lot.ID_PROYECTO, ID_LOTE: lot.ID_LOTE, ID_VENDEDOR: sellerId, ID_SEPARACION: sep ? sep.ID_SEPARACION : '', PRECIO_TOTAL: precioVenta, MONEDA: lot.MONEDA, MODALIDAD: modalidad, NUMERO_CUOTAS: cuotas, MONTO_INICIAL: inicial, FECHA_VENTA: nowStr(), TOTAL_PAGADO_APROBADO: 0, SALDO_PENDIENTE: precioVenta, PORCENTAJE_COMISION_HIST: pct, ESTADO_VENTA: 'ACTIVA', FECHA_ANULACION: '', MOTIVO_ANULACION: '' };
     appendObj('VENTAS', v);
     appendObj('COMISIONES', { ID_COMISION: uid('COM'), ID_VENTA: v.ID_VENTA, ID_VENDEDOR: sellerId, MONEDA: v.MONEDA, PRECIO_TOTAL: v.PRECIO_TOTAL, PORCENTAJE: pct, MONTO_COMISION: round2(v.PRECIO_TOTAL * pct / 100), ESTADO: 'PENDIENTE', FECHA_REGISTRO: nowStr(), FECHA_HABILITACION: '', ID_LIQUIDACION: '' });
     updateObj('LOTES', 'ID_LOTE', lot.ID_LOTE, { ESTADO: 'VENDIDO', FECHA_ESTADO: nowStr() });
@@ -1352,6 +1372,39 @@ function ym(s) { return String(s || '').substr(0, 7); }
 function moneyBy(rows, field) { var o = emptyMoney(); rows.forEach(function (r) { if (o[r.MONEDA] !== undefined) o[r.MONEDA] = round2(o[r.MONEDA] + num(r[field])); }); return o; }
 function monthsBack(n) { var out = [], d = new Date(); for (var i = n - 1; i >= 0; i--) { var x = new Date(d.getFullYear(), d.getMonth() - i, 1); out.push(Utilities.formatDate(x, tzName(), 'yyyy-MM')); } return out; }
 function equivPen(m) { var tc = num(cfg('TIPO_CAMBIO_USD_PEN')); return tc > 0 ? round2(m.PEN + m.USD * tc) : null; }
+// ---- Tipo de cambio automático USD→PEN (cambio de mercado) desde internet.
+// Dos fuentes gratuitas sin clave: si la primera falla se usa la segunda; si ambas fallan se conserva el último valor.
+var TC_FUENTES = [
+  { n: 'open.er-api.com', u: 'https://open.er-api.com/v6/latest/USD', f: function (j) { return j && j.result === 'success' && j.rates ? j.rates.PEN : null; } },
+  { n: 'currency-api (jsDelivr)', u: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json', f: function (j) { return j && j.usd ? j.usd.pen : null; } }
+];
+function fetchExchangeRate() {
+  var errs = [];
+  for (var i = 0; i < TC_FUENTES.length; i++) {
+    var s = TC_FUENTES[i];
+    try {
+      var r = UrlFetchApp.fetch(s.u, { muteHttpExceptions: true, followRedirects: true });
+      if (r.getResponseCode() !== 200) throw new Error('HTTP ' + r.getResponseCode());
+      var v = Number(s.f(JSON.parse(r.getContentText())));
+      if (!(v > 2 && v < 8)) throw new Error('valor fuera de rango: ' + v); // control de seguridad: el sol ronda 3 a 4 por dólar
+      return { tc: Math.round(v * 1000) / 1000, fuente: s.n };
+    } catch (e) { errs.push(s.n + ': ' + (e.message || e)); }
+  }
+  throw new Error('No se pudo obtener el tipo de cambio de internet (' + errs.join(' | ') + ')');
+}
+function exchangeInfo() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('TC_INFO') || 'null'); } catch (e) { return null; } }
+function updateExchangeRate(force) {
+  if (!force && cfg('TIPO_CAMBIO_AUTO', 'SI') !== 'SI') return null;
+  var r = fetchExchangeRate();
+  setCfg('TIPO_CAMBIO_USD_PEN', String(r.tc), 'Tipo de cambio USD→PEN');
+  var info = { tc: r.tc, fuente: r.fuente, fecha: nowStr() };
+  PropertiesService.getScriptProperties().setProperty('TC_INFO', JSON.stringify(info));
+  return info;
+}
+/** Disparador cada 6 horas (installTriggers). */
+function updateExchangeRateJob() { try { updateExchangeRate(false); } catch (e) { audit(null, 'TIPO_CAMBIO_ERROR', 'CONFIGURACION', 'TIPO_CAMBIO_USD_PEN', String(e.message || e), 'ERROR'); } }
+/** Botón «Actualizar ahora» del panel (solo administrador). */
+function apiExchangeRefresh(user) { var info = updateExchangeRate(true); audit(user, 'TIPO_CAMBIO_ACTUALIZAR', 'CONFIGURACION', 'TIPO_CAMBIO_USD_PEN', info.tc + ' · ' + info.fuente); return info; }
 
 function apiDashboard(user, p) {
   var today = todayStr(), mes = today.substr(0, 7), isA = user.ROL === 'ADMIN';
