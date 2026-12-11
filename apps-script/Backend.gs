@@ -79,11 +79,13 @@ function historiaDiag() {
 }
 /** Ejecutar desde el editor de Apps Script (seleccione diagnosticoHistoria y pulse ▶ Ejecutar): muestra en el registro qué pasa con los videos. */
 function diagnosticoHistoria() {
-  var d = historiaDiag(), h = bannerInfo({}).historia;
-  Logger.log('Config.gs nuevo (acepta HISTORIA_VIDEOS): ' + (d.cfg ? 'SÍ' : 'NO → reemplace Config.gs'));
-  Logger.log('Video principal: ' + (cfg('HISTORIA_VIDEO_URL', '') || '(vacío)'));
-  Logger.log('Videos adicionales guardados: ' + d.n + '\n' + (cfg('HISTORIA_VIDEOS', '') || '(ninguno)'));
-  Logger.log('Videos que recibe la página: ' + (h && h.lista ? h.lista.length : (h ? 1 : 0)));
+  var d = historiaDiag(), h = bannerInfoHV({}).historia, r = (typeof routes === 'function') ? routes() : {};
+  Logger.log('1) Config.gs nuevo (acepta HISTORIA_VIDEOS): ' + (d.cfg ? 'SÍ' : 'NO → reemplace Config.gs'));
+  Logger.log('2) Code.gs nuevo (usa las funciones …HV): ' + (r.bootstrap && r.bootstrap.fn === apiBootstrapHV && r.configSave && r.configSave.fn === apiConfigSaveHV ? 'SÍ' : 'NO → reemplace Code.gs'));
+  Logger.log('3) Otra copia antigua de funciones en otro archivo: ' + (String(apiBootstrap).indexOf('apiBootstrapHV') < 0 || String(apiConfigSave).indexOf('apiConfigSaveHV') < 0 ? 'SÍ HAY (ya no afecta con Code.gs nuevo, pero conviene borrarla)' : 'no'));
+  Logger.log('4) Videos adicionales guardados: ' + d.n + (d.n ? '\n' + cfg('HISTORIA_VIDEOS', '') : ''));
+  Logger.log('5) Videos que recibe la página: ' + (h && h.lista ? h.lista.length : (h ? 1 : 0)));
+  try { Logger.log('6) Dirección de la implementación: ' + ScriptApp.getService().getUrl()); } catch (e) {}
 }
 function validUrl(u) { u = str(u, 800); if (!/^https:\/\/[^\s]+$/i.test(u)) throw new Error('La URL debe iniciar con https://'); return u; }
 function activeSeller(id) {
@@ -144,7 +146,9 @@ function apiChangePassword(user, p, token) {
   audit(user, 'CAMBIO_CLAVE', 'USUARIO', user.ID_USUARIO, '');
   return true;
 }
-function apiBootstrap() {
+// Nombres únicos (…HV): así ninguna copia antigua de funciones en otro archivo .gs puede reemplazarlas.
+function apiBootstrap() { return apiBootstrapHV(); }
+function apiBootstrapHV() {
   var d = {}; DEFAULT_CONFIG.forEach(function (c) { d[c[0]] = c[1]; });
   var blur = Number(cfg('LOGIN_DESENFOQUE', d.LOGIN_DESENFOQUE)); if (!(blur >= 0 && blur <= 30)) blur = 12;
   var color = cfg('COLOR_PRINCIPAL', d.COLOR_PRINCIPAL); if (!/^#[0-9a-fA-F]{6}$/.test(color)) color = d.COLOR_PRINCIPAL;
@@ -154,12 +158,13 @@ function apiBootstrap() {
     lema: cfg('LOGIN_LEMA', d.LOGIN_LEMA), desc: cfg('LOGIN_DESCRIPCION', d.LOGIN_DESCRIPCION), fondo: cfg('LOGIN_FONDO_URL'), blur: blur, color: color,
     hv: historiaDiag(), // diagnóstico de «más videos de la historia» (versión del servidor)
     tc: currentTc(), // tipo de cambio para mostrar equivalentes referenciales en soles
-    emp: companyInfo(), pub: pubColors(), banner: bannerInfo(d), ubic: ubicInfo(d), aviso: avisoInfo('PUBLICO'), asesores: readAll('USUARIOS').filter(function (u) { return u.ROL === 'VENDEDOR' && u.ESTADO === 'ACTIVO'; }).map(function (u) { return { id: u.ID_USUARIO, nombre: u.NOMBRE_COMPLETO }; }),
+    emp: companyInfo(), pub: pubColors(), banner: bannerInfoHV(d), ubic: ubicInfo(d), aviso: avisoInfo('PUBLICO'), asesores: readAll('USUARIOS').filter(function (u) { return u.ROL === 'VENDEDOR' && u.ESTADO === 'ACTIVO'; }).map(function (u) { return { id: u.ID_USUARIO, nombre: u.NOMBRE_COMPLETO }; }),
     cal: { on: cfg('CALENDARIO_PUBLICO', 'SI') !== 'NO', sol: cfg('CALENDARIO_SOLICITUDES', 'SI') !== 'NO', hi: calCfg().hi, hf: calCfg().hf, dur: calCfg().dur, dias: calCfg().dias, titulo: str(cfg('CALENDARIO_TITULO', d.CALENDARIO_TITULO), 120), texto: str(cfg('CALENDARIO_TEXTO', d.CALENDARIO_TEXTO), 300) }
   };
 }
 // Banner de portada: textos, imágenes y destino del código QR (por defecto, el WhatsApp general).
-function bannerInfo(d) {
+function bannerInfo(d) { return bannerInfoHV(d); }
+function bannerInfoHV(d) {
   function u(k) { var v = str(cfg(k, ''), 800); try { v = normImgLink(v); } catch (e) { return ''; } return /^https:\/\/[^\s]+$/i.test(v) ? v : ''; }
   var qr = str(cfg('BANNER_QR_URL', ''), 800), wa = ''; if (!/^https:\/\/[^\s]+$/i.test(qr)) qr = '';
   try { // mensaje general de WhatsApp (sin datos de lote, porque el QR no es de un lote específico)
@@ -712,7 +717,8 @@ function apiConfigGet(user) {
   function tail(k) { var v = secret(k); return v ? v.slice(-4) : ''; }
   return { items: items, tc: exchangeInfo(), secretos: { groq: !!secret('GROQ_API_KEY'), ocr: !!secret('OCR_API_KEY'), groqFin: tail('GROQ_API_KEY'), ocrFin: tail('OCR_API_KEY'), groqEstado: iaCfg('IA_ESTADO_CONEXION', 'SIN PROBAR') } };
 }
-function apiConfigSave(user, p) {
+function apiConfigSave(user, p) { return apiConfigSaveHV(user, p); }
+function apiConfigSaveHV(user, p) {
   var vals = p.values || {}, allowed = {};
   var descs = {};
   DEFAULT_CONFIG.forEach(function (c) { allowed[c[0]] = 1; descs[c[0]] = c[2]; });
