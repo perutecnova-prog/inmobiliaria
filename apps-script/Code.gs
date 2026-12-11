@@ -14,7 +14,7 @@ function routes() {
   _ROUTES = {
   // ---- públicas
   login: { roles: 'PUBLIC', fn: apiLogin },
-  bootstrap: { roles: 'PUBLIC', fn: apiBootstrap },
+  bootstrap: { roles: 'PUBLIC', fn: apiBootstrapHV },
   publicCatalog: { roles: 'PUBLIC', fn: apiPublicCatalog },
   publicClick: { roles: 'PUBLIC', fn: apiPublicClick },
   publicInquiry: { roles: 'PUBLIC', fn: apiPublicInquiry },
@@ -33,7 +33,7 @@ function routes() {
   userToggle: { roles: [A], fn: apiUserToggle },
   userResetPassword: { roles: [A], fn: apiUserResetPassword },
   configGet: { roles: [A], fn: apiConfigGet },
-  configSave: { roles: [A], fn: apiConfigSave },
+  configSave: { roles: [A], fn: apiConfigSaveHV },
   secretSave: { roles: [A], fn: apiSecretSave },
   brandUpload: { roles: [A], fn: apiBrandUpload },
   banksList: { roles: BOTH, fn: apiBanksList },
